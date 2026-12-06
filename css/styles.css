@@ -85,8 +85,19 @@ body {
     pointer-events: none;
     z-index: -1;
     overflow: hidden;
-    will-change: transform;
-    transform-origin: center center;
+}
+
+/* Canvas starfield (js/stars.js). When it runs, it replaces the CSS stars below. */
+.stars canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+.stars--canvas::before,
+.stars--canvas::after {
+    display: none;
 }
 
 /* Multiple star layers for depth and variety */
@@ -167,13 +178,6 @@ body {
     animation: twinkle-bright 7s ease-in-out infinite alternate;
 }
 
-/* Add tertiary layer for extra micro stars */
-.stars::before {
-    box-shadow:
-        2px 3px #fff, 50px 80px #fff, 120px 40px #fff,
-        180px 90px #87ceeb, 30px 170px #ffd700, 90px 140px #ff6b6b;
-}
-
 /* Subtle twinkle animations */
 @keyframes twinkle-stars {
     0% { opacity: 0.6; }
@@ -185,6 +189,13 @@ body {
     0% { opacity: 0.75; }
     50% { opacity: 1; }
     100% { opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .stars::before,
+    .stars::after {
+        animation: none;
+    }
 }
 
 /* Responsive adjustments */
@@ -424,9 +435,9 @@ footer {
     font-size: 0.95em;      /* Slightly larger footer text */
     background-color: transparent; /* Blend with page background */
     color: var(--text-color);
-    padding: 3rem 0 2rem;   /* Comfortable vertical spacing */
+    padding: 1rem 0 2rem;   /* Comfortable vertical spacing */
     border-top: none; /* Remove divider line */
-    margin-top: 4rem;
+    margin-top: 0;
     width: 100%;
 }
 
@@ -445,6 +456,92 @@ footer {
 
 .footer-changelog a:hover {
     opacity: 1;
+}
+
+.footer-tip {
+    margin: 0 0 1rem;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.footer-tip code {
+    font-family: var(--font-mono);
+    overflow-wrap: anywhere;   /* long address wraps on narrow screens */
+    user-select: all;          /* one click selects the whole address */
+}
+
+/* Tesseract that trails the mouse (js/tesseract-cursor.js).
+   z-index -1 puts it on the starfield's layer (it's added after .stars, so it
+   paints just above the stars): the header, cards and text all cover it, and
+   it only shows over the space background. */
+.tesseract-cursor {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 64px;
+    height: 64px;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.9s ease-out;  /* slow fade when hiding (FADE_MS in the script) */
+    will-change: transform, opacity;
+}
+
+.tesseract-cursor.is-visible {
+    opacity: 1;
+    transition: none;                   /* appears instantly */
+}
+
+@media (prefers-reduced-motion: reduce), print {
+    .tesseract-cursor {
+        display: none;
+    }
+}
+
+/* Copy-address button next to the wallet */
+.copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.4rem;
+    padding: 0.2rem;
+    vertical-align: middle;
+    background: none;
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    color: var(--accent-color);
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.copy-btn[hidden] {
+    display: none;
+}
+
+.copy-btn:hover,
+.copy-btn:focus-visible {
+    border-color: var(--accent-color);
+    background: rgba(74, 158, 255, 0.12);
+}
+
+.copy-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+.copy-btn .icon-check,
+.copy-btn.copied .icon-copy {
+    display: none;
+}
+
+.copy-btn.copied .icon-check {
+    display: block;
+}
+
+.copy-status {
+    margin-left: 0.35rem;
+    font-size: 0.8rem;
+    color: var(--accent-color);
 }
 
 .footer-links {
@@ -696,66 +793,374 @@ footer {
 /* Changelog Styles        */
 /* ======================= */
 .changelog {
-    max-width: 800px;
-    margin: 2rem auto;
+    max-width: 820px;
+    /* only center horizontally: the top margin comes from `main`, which clears the
+       fixed header (taller on phones). Overriding it here hid the title. */
+    margin-left: auto;
+    margin-right: auto;
     padding: 0 1rem;
 }
 
-.version-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    border-radius: 8px;
-    padding: 1.5rem;
-    margin: 1.5rem 0;
-    box-shadow: 2px 2px 8px rgba(0,0,0,0.2);
+/* Page title block: the changelog's header, shared by About, Work and Gallery */
+.changelog-header,
+.page-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
 }
 
-.version-card h3 {
+.changelog-header .main-title,
+.page-header .main-title {
+    margin-bottom: 0.5rem;
+}
+
+.changelog-intro,
+.page-intro {
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+/* Timeline: a vertical rail with a dot beside each version */
+.changelog-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 2rem;
+    position: relative;
+}
+
+.changelog-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.45rem;
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent-color), rgba(74, 158, 255, 0.08));
+    border-radius: 1px;
+}
+
+.version-card {
+    position: relative;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 4px;
+    padding: 1.5rem 1.75rem;
+    margin: 0 0 1.5rem 0;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    transition: border-color 0.3s ease;
+    animation: fadeInUp 0.7s cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+.version-card:hover {
+    border-color: rgba(74, 158, 255, 0.35);
+}
+
+/* timeline dot */
+.version-card::before {
+    content: '';
+    position: absolute;
+    left: calc(-2rem + 0.45rem - 5px);
+    top: 1.85rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg-color);
+    border: 2px solid var(--accent-color);
+}
+
+.version-card.is-latest::before {
+    background: var(--accent-color);
+    box-shadow: 0 0 0 4px rgba(74, 158, 255, 0.2);
+}
+
+.version-card:nth-child(2) { animation-delay: 0.06s; }
+.version-card:nth-child(3) { animation-delay: 0.12s; }
+.version-card:nth-child(4) { animation-delay: 0.18s; }
+.version-card:nth-child(5) { animation-delay: 0.24s; }
+.version-card:nth-child(n+6) { animation-delay: 0.3s; }
+
+.version-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.version-card h2 {
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
     color: var(--accent-color);
-    font-family: 'Emblema One', cursive;
-    margin: 0 0 0.5rem 0;
-    font-size: 1.3em;
-    letter-spacing: 0.5px;
+    margin: 0;
+    letter-spacing: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.version-badge {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--bg-color);
+    background: var(--accent-color);
+    border-radius: 3px;
+    padding: 0.15rem 0.45rem;
+}
+
+/* Pre-release stages: alpha, beta, gamma */
+.version-card.stage-alpha { --stage: #f2b56b; }
+.version-card.stage-beta  { --stage: #7cc4ff; }
+.version-card.stage-gamma { --stage: #b99bff; }
+
+.version-card[class*="stage-"] h2 {
+    color: var(--stage);
+    align-items: baseline;
+}
+
+.version-card[class*="stage-"]::before {
+    border-color: var(--stage);
+}
+
+.version-card[class*="stage-"]:hover {
+    border-color: color-mix(in srgb, var(--stage) 40%, transparent);
+}
+
+.ver-label {
+    white-space: nowrap;
+}
+
+/* Math-style italic Greek, like a symbol in a paper */
+.changelog .greek {
+    font-family: 'Cambria Math', 'STIX Two Math', 'STIX Two Text', 'Latin Modern Math', Cambria, 'Times New Roman', serif;
+    font-style: italic;
+    font-weight: 400;
+}
+
+.version-card .greek {
+    font-size: 1.35em;
+    line-height: 1;
+    padding-right: 0.08em;
+}
+
+.version-card h2 sub {
+    font-size: 0.65em;
+    vertical-align: -0.35em;
+    line-height: 0;
+    margin-left: 0.05em;
+}
+
+.stage-tag {
+    align-self: center;
+    font-family: var(--font-sans);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--stage);
+    border: 1px solid color-mix(in srgb, var(--stage) 55%, transparent);
+    background: color-mix(in srgb, var(--stage) 10%, transparent);
+    border-radius: 999px;
+    padding: 0.1rem 0.55rem;
+}
+
+/* ======================= */
+/* 404 page                */
+/* ======================= */
+main.not-found {
+    min-height: calc(100svh - var(--header-height) - 14rem);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1rem 3rem;
+}
+
+main.not-found .lost-kicker {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+}
+
+.lost-code {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1em;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: clamp(5rem, 20vw, 9.5rem);
+    line-height: 1;
+    margin: 0;
+    background: linear-gradient(180deg, #e8f3ff 0%, #4a9eff 70%, #2f6fd1 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.lost-planet {
+    width: 1.2em;
+    height: 1.2em;
+    overflow: visible;
+    filter: drop-shadow(0 0 18px rgba(74, 158, 255, 0.35));
+    animation: lost-drift 7s ease-in-out infinite;
+}
+
+.lost-moon {
+    transform-origin: 60px 60px;
+    animation: lost-orbit 14s linear infinite;
+}
+
+@keyframes lost-drift {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50%      { transform: translate(4px, -10px) rotate(6deg); }
+}
+
+@keyframes lost-orbit {
+    to { transform: rotate(360deg); }
+}
+
+.lost-text {
+    max-width: 40ch;
+    margin: 1.5rem auto 0;
+    line-height: 1.6;
+    color: var(--text-color);
+}
+
+main.not-found .lost-coords {
+    margin-top: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.lost-coords code {
+    color: #b99bff;
+    overflow-wrap: anywhere;
+}
+
+.lost-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    margin-top: 2rem;
+}
+
+.lost-actions .project-link {
+    font-size: 1rem;
+    padding: 0.8rem 1.6rem;
+}
+
+.lost-secondary {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    padding: 0.8rem 1.4rem;
+    border: 1px solid rgba(74, 158, 255, 0.4);
+    border-radius: 4px;
+    transition: border-color 0.3s ease, background-color 0.3s ease, transform 0.3s ease;
+}
+
+.lost-secondary:hover {
+    color: var(--accent-color);
+    border-color: var(--accent-color);
+    background: rgba(74, 158, 255, 0.08);
+    transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lost-planet,
+    .lost-moon {
+        animation: none;
+    }
+}
+
+/* "Pre-release" divider between Ver. 1.0 and the Greek-letter versions */
+.timeline-divider {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 2.25rem 0 1.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--text-muted);
+}
+
+.timeline-divider::before,
+.timeline-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(143, 163, 192, 0.35), transparent);
+}
+
+.version-date {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    color: var(--text-muted);
 }
 
 .version-card ul {
-    padding-left: 1.5rem;
-    margin: 0.5rem 0 0 0;
+    padding-left: 1.25rem;
+    margin: 0;
 }
 
 .version-card li {
-    color: #4d3319;
-    line-height: 1.5;
-    margin: 0.5rem 0;
+    color: var(--text-color);
+    line-height: 1.6;
+    margin: 0.4rem 0;
 }
 
-@media (max-width: 620px) {
-    .version-card {
-        padding: 1rem;
-        margin: 1rem 0;
-    }
-    
-    .version-card h3 {
-        font-size: 1.1em;
-    }
-}
-
-/* Fade-in animation for changelog cards */
-.fade-in {
-    opacity: 0;
-    transform: translateY(24px);
-    animation: fadeInUp 0.8s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+.version-card li::marker {
+    color: var(--accent-color);
 }
 
 @keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
     to {
         opacity: 1;
         transform: none;
     }
 }
 
-.version-card li {
-    color: var(--text-color);
+@media (max-width: 620px) {
+    .changelog-timeline {
+        padding-left: 1.5rem;
+    }
+    .changelog-timeline::before {
+        left: 0.3rem;
+    }
+    .version-card {
+        padding: 1.1rem 1.1rem;
+        margin-bottom: 1rem;
+    }
+    .version-card::before {
+        left: calc(-1.5rem + 0.3rem - 5px);
+        top: 1.4rem;
+    }
+    .version-card h2 {
+        font-size: 1.1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .version-card {
+        animation: none;
+    }
 }
 
 /* ======================= */
@@ -832,6 +1237,13 @@ footer {
     transform: translateY(-2px);
 }
 
+.project-details .project-link-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+}
+
 .project-meta {
     margin-top: 1rem;
     display: flex;
@@ -841,11 +1253,12 @@ footer {
     font-size: 0.9rem;
 }
 
-/* Curriculum Vitae & Résumé section: center download buttons */
+/* Curriculum Vitae section: documents side by side, stacked on narrow screens */
 #resume-CV .documents-body {
     display: flex;
-    flex-direction: column;
-    align-items: center;
+    flex-direction: row;
+    justify-content: center;
+    align-items: stretch;
     text-align: center;
 }
 
@@ -856,9 +1269,52 @@ footer {
     gap: 2rem;
 }
 
+#resume-CV .document-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 2.5rem;
+    white-space: nowrap;
+}
+
+#resume-CV .document-block + .document-block {
+    border-left: 1px solid var(--card-border);
+}
+
+@media (max-width: 720px) {
+    #resume-CV .documents-body {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #resume-CV .document-block {
+        padding: 0;
+    }
+
+    #resume-CV .document-block + .document-block {
+        border-left: 0;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--card-border);
+    }
+}
+
 #resume-CV .document-meta {
     justify-content: center;
-    margin-top: 1.25rem;
+    margin-top: 1rem;
+}
+
+/* Slightly more compact CV card */
+#resume-CV {
+    padding: 1.5rem 2rem;
+}
+
+#resume-CV h2 {
+    margin-bottom: 1rem;
+}
+
+#resume-CV .project {
+    margin-bottom: 0;
 }
 
 .tech-stack {
@@ -1048,7 +1504,7 @@ button:hover, .btn:hover {
 .welcome-card-grid {
     display: grid;
     gap: 2rem;
-    margin-bottom: 3rem;
+    margin-bottom: 2rem;
 }
 
 .intro-col {
@@ -1161,49 +1617,6 @@ button:hover, .btn:hover {
     font-size: 0.9rem;
 }
 
-/* About Page Modern Layout */
-.about-flex {
-    display: flex;
-    flex-direction: row;
-    gap: 2rem;
-    align-items: flex-start;
-    margin-top: 1.5rem;
-    flex-wrap: wrap;
-}
-
-.profile-photo {
-    max-width: 280px;
-    width: 100%;
-    border-radius: 12px;
-    box-shadow: 0 4px 18px rgba(60,60,60,0.12);
-    object-fit: cover;
-    border: 3px solid #000;
-}
-
-.profile-photo img {
-    border-radius: 12px;
-}
-
-.about-text {
-    flex: 1 1 300px;
-    font-size: 1.1rem;
-    line-height: 1.6;
-    color: var(--primary-color);
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-
-@media (max-width: 700px) {
-    .about-flex {
-        flex-direction: column;
-        align-items: center;
-    }
-    .about-text {
-        text-align: left; /* Avoid justify on narrow columns — prevents huge word spacing on mobile */
-    }
-}
-
 /* Modern Gallery Grid Layout */
 .gallery-title {
     text-align: center;
@@ -1257,6 +1670,24 @@ button:hover, .btn:hover {
 @media (max-width: 600px) {
     .gallery-grid { column-count: 1; column-gap: 0; padding: 0 0.5rem 1.5rem 0.5rem; }
 }
+/* JS-arranged gallery (see script in gallery.html): explicit columns so the
+   first cards are guaranteed to sit at the top of each column. */
+.gallery-grid.gallery-grid--js {
+    column-count: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 1.5rem;
+}
+.gallery-col {
+    flex: 1 1 0;
+    min-width: 0;
+}
+.gallery-col .gallery-card {
+    display: block;
+}
+@media (max-width: 900px) {
+    .gallery-grid.gallery-grid--js { gap: 1.2rem; }
+}
 
 /* Header Branding - Stairway to Space */
 header {
@@ -1291,6 +1722,50 @@ header {
     .site-logo {
         max-height: 140px;
     }
+}
+
+/* Inline SVG stairway logo (header). Steps light up in sequence on hover. */
+.site-logo.logo-svg {
+    width: 40px;
+    height: 40px;
+    max-height: none;
+    flex-shrink: 0;
+    overflow: visible;
+}
+.logo-svg .step {
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.35s ease;
+    transition-delay: calc(var(--i) * 45ms);
+}
+.logo-link:hover .logo-svg .step,
+.logo-link:focus-visible .logo-svg .step {
+    transform: translateY(-1.4px);
+    filter: brightness(1.25);
+}
+.logo-svg .spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    filter: drop-shadow(0 0 1.5px rgba(74, 158, 255, 0.9));
+    animation: logo-twinkle 4s ease-in-out infinite;
+}
+.logo-link:hover .logo-svg .spark {
+    animation-duration: 1.2s;
+}
+.logo-svg .speck {
+    animation: logo-speck 3s ease-in-out infinite;
+}
+.logo-svg .speck:nth-of-type(2) { animation-delay: 1s; }
+.logo-svg .speck:nth-of-type(3) { animation-delay: 2s; }
+@keyframes logo-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); }
+    50% { transform: scale(0.78) rotate(20deg); }
+}
+@keyframes logo-speck {
+    0%, 100% { opacity: 0.9; }
+    50% { opacity: 0.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .logo-svg .spark, .logo-svg .speck { animation: none; }
+    .logo-svg .step { transition: none; }
 }
 
 /* Modern Space Theme CSS */
@@ -1360,10 +1835,18 @@ body {
 
 .logo-subtitle {
     font-family: var(--font-mono);
-    font-size: 0.8rem;
+    font-size: 0.95rem;
     color: var(--accent-color);
-    letter-spacing: 1px;
-    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-transform: none;   /* the name is "Ada", never all caps */
+}
+
+/* The big tilde in "~Ada" (like \sim) */
+.logo-tilde {
+    font-size: 1.6em;
+    line-height: 0;
+    vertical-align: -0.12em;
+    margin-right: 0.05em;
 }
 
 .dot {
@@ -1437,6 +1920,17 @@ main {
 }
 
 /* Responsive Design */
+@media (max-width: 960px) {
+    /* Keep the nav from crowding the logo subtitle on tablet widths */
+    .main-nav {
+        margin-left: 1.5rem;
+    }
+
+    .main-nav ul {
+        gap: 1.5rem;
+    }
+}
+
 @media (max-width: 768px) {
     .logo-text {
         font-size: 1.3rem;
@@ -1465,6 +1959,7 @@ main {
 
     .main-nav {
         width: 100%;
+        margin-left: 0;   /* header stacks vertically here */
     }
 
     .main-nav ul {
@@ -1503,133 +1998,412 @@ main {
     animation: fadeIn 0.8s ease-out;
 }
 
-/* About Page Styles */
-.about-section {
-    padding: 2rem 0;
+/* Home: a centered column with an open hero, like the other page titles */
+main.home {
+    max-width: 1120px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
-.about-content {
-    max-width: 1200px;
+.home .welcome-card-grid {
+    margin-bottom: 2.5rem;
+}
+
+.home .intro-col {
+    background: none;
+    border: none;
+    padding: 2.5rem 1rem 0.5rem;
+    text-align: center;
+}
+
+.home .main-title {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.home .greeting {
+    max-width: 46ch;
     margin: 0 auto;
+    font-size: 1.15rem;
 }
 
-.about-grid {
+.home-row h2 {
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+    .home .intro-col {
+        padding-top: 1rem;
+    }
+
+    .home .main-title {
+        font-size: 2.25rem;
+    }
+}
+
+/* Home: Connect & Collaborate and CV side by side under the intro */
+.home-row {
     display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 3rem;
-    margin-top: 2rem;
-}
-
-.about-text {
-    background: var(--card-bg);
-    padding: 2rem;
-    border-radius: 15px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    color: var(--text-color);
-}
-
-.about-text .lead {
-    font-size: 1.3rem;
-    color: var(--secondary-color);
-    margin-bottom: 2rem;
-    line-height: 1.6;
-}
-
-.about-text h2 {
-    color: var(--primary-color);
-    margin: 2rem 0 1rem;
-    font-size: 1.5rem;
-}
-
-.about-text p {
-    margin-bottom: 1.5rem;
-    line-height: 1.8;
-}
-
-.about-sidebar {
-    display: flex;
-    flex-direction: column;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 2rem;
+    margin-bottom: 3rem;
 }
 
-.skills-card,
-.interests-card {
-    background: var(--card-bg);
-    padding: 2rem;
-    border-radius: 15px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-    color: var(--text-color);
+.home-row .link-text {
+    white-space: nowrap;
 }
 
-.skills-card h3,
-.interests-card h3 {
-    color: var(--secondary-color);
-    margin-bottom: 1.5rem;
-    font-size: 1.3rem;
+.home-row > .card {
+    margin-bottom: 0;
 }
 
-.skills-list,
-.interests-list {
-    list-style: none;
+.home-row h2,
+.home-row .external-links h2 {
+    margin-bottom: 1.25rem;
 }
 
-.skills-list li,
-.interests-list li {
-    padding: 0.5rem 0;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+.home-row .external-links nav {
+    position: static;
 }
 
-.skills-list li:last-child,
-.interests-list li:last-child {
-    border-bottom: none;
-}
-
-@media (max-width: 768px) {
-    .about-grid {
-        grid-template-columns: 1fr;
-    }
-    
-    .about-sidebar {
-        order: -1;
-    }
-}
-
-/* About section overrides */
-.about-text,
-.interests-card {
-    background: var(--card-bg);
-    border: 1px solid var(--card-border);
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-    color: var(--text-color);
-}
-
-.interests-list li {
-    color: var(--primary-color);
-}
-
-/* Font overrides for About page headings */
-.about-text h2,
-.interests-card h3 {
-    font-family: var(--font-sans);
-    font-weight: 600; /* Semi-bold for distinction */
-}
-
-/* About page heading/list color tweaks */
-.about-text h2,
-.interests-card h3 {
-    color: var(--accent-color);
-}
-
-.interests-list li {
-    color: var(--text-color);
-}
-
-/* Remove extra top space before first heading in about-text */
-.about-text h2:first-child {
+.home-row .link-grid {
+    grid-template-columns: repeat(2, 1fr);
     margin-top: 0;
 }
 
-/* Add missing Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Emblema+One&family=Lora:wght@400;600&family=Space+Grotesk:wght@300;400;600;700&display=swap');
+.home-row #resume-CV {
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+}
 
+.home-row #resume-CV .project {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
 
+.home-row #resume-CV .document-block {
+    padding: 0 1.5rem;
+}
+
+@media (max-width: 1200px) {
+    .home-row {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .home-row .link-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ======================= */
+/* About Me                */
+/* ======================= */
+main.about {
+    max-width: 1120px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Two rows of two: story beside the links, research beside the ISS.
+   Cards in a row stretch to the same height, so the edges line up. */
+.about-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    grid-template-areas:
+        "story    links"
+        "research iss";
+    gap: 2rem;
+    margin-bottom: 3rem;
+}
+
+.about-story     { grid-area: story; }
+.about-research  { grid-area: research; }
+.about-elsewhere { grid-area: links; }
+.about-layout .iss-tracker { grid-area: iss; }
+
+.about-card {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Any spare height goes above the tags, so they sit on the card's floor */
+.about-research .about-tags-row {
+    margin-top: auto;
+}
+
+.about-research > p {
+    margin-bottom: 1.5rem;
+}
+
+.about-card h2 {
+    font-size: 1.35rem;
+    margin-bottom: 1.25rem;
+}
+
+.about-card p {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    margin-bottom: 1.25rem;
+}
+
+.about-card p:last-child {
+    margin-bottom: 0;
+}
+
+/* Topic chips on the left, "See my work" on the same line at the right */
+.about-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.about-tags-row {
+    gap: 0.75rem;
+}
+
+.about-tags-row .about-tags {
+    gap: 0.4rem;
+}
+
+.about-tags-row .about-tags li {
+    padding-left: 0.6rem;
+    padding-right: 0.6rem;
+}
+
+.about-tags-row .project-link {
+    margin-left: auto;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
+}
+
+.about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-tags li {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid rgba(74, 158, 255, 0.35);
+    border-radius: 999px;
+    background: rgba(74, 158, 255, 0.06);
+    color: var(--accent-color);
+}
+
+/* Personal interests: a quieter second row under the research topics */
+.about-personal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid rgba(74, 158, 255, 0.1);
+}
+
+.about-card .about-personal h3 {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.about-tags-personal li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-color: rgba(224, 224, 224, 0.2);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-color);
+}
+
+/* Small diamond markers, echoing the stair steps in the logo */
+.about-tags-personal li::before {
+    content: '';
+    flex: none;
+    width: 5px;
+    height: 5px;
+    background: var(--accent-color);
+    transform: rotate(45deg);
+}
+
+/* The buttons spread out a little if the story beside them runs taller */
+.about .about-links {
+    flex: 1;
+    grid-template-columns: 1fr;
+    align-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+.about .about-links .link-button {
+    padding: 0.75rem 1rem;
+}
+
+/* Username after the site name, quieter than the label */
+.link-handle {
+    margin-left: 0.4rem;
+    color: var(--text-muted);
+}
+
+/* Tablet: story and research full width, links and ISS side by side */
+@media (max-width: 900px) {
+    .about-layout {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-areas:
+            "story    story"
+            "research research"
+            "links    iss";
+    }
+}
+
+@media (max-width: 620px) {
+    .about-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "story"
+            "research"
+            "links"
+            "iss";
+    }
+
+    .about-card p {
+        font-size: 1.05rem;
+    }
+}
+
+/* ======================= */
+/* ISS tracker             */
+/* ======================= */
+/* A card in the About Me sidebar, above Personal Interests.
+   js/iss-tracker.js draws the globe and fills in the text. */
+.iss-tracker {
+    text-align: center;
+}
+
+/* Heading stays level with the card beside it; the globe and readout
+   sit centred in whatever height is left */
+.iss-tracker .iss-view {
+    margin-top: auto;
+}
+
+.iss-tracker .iss-readout {
+    margin-bottom: auto;
+}
+
+.iss-tracker[hidden] {
+    display: none;
+}
+
+.iss-view {
+    position: relative;
+    width: 100%;
+    max-width: 240px;
+    aspect-ratio: 1 / 1;
+    margin: 0 auto 1rem;
+}
+
+.iss-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* The station: a little top-down ISS (SVG in about.html). The script moves
+   the box to the station's spot and turns the drawing to face the way it's
+   travelling. Not to scale: the real ISS would be far smaller than a pixel. */
+.iss-marker {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 30px;
+    height: 20.25px;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    /* A soft shadow on the Earth below, plus a faint glow */
+    filter: drop-shadow(1.5px 3px 1.5px rgba(2, 6, 16, 0.6)) drop-shadow(0 0 3px rgba(191, 224, 255, 0.35));
+}
+
+.iss-marker[hidden] {
+    display: none;
+}
+
+.iss-marker svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+
+/* In Earth's shadow: dimmer, no glow */
+.iss-marker.is-shadow {
+    filter: drop-shadow(1.5px 3px 1.5px rgba(2, 6, 16, 0.6)) brightness(0.6) saturate(0.6);
+}
+.about-card .iss-where {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: var(--text-color);
+    margin: 0 0 0.35rem;
+}
+
+.about-card .iss-coords,
+.about-card .iss-stats {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.about-card .iss-coords {
+    white-space: pre;
+}
+
+/* Coordinates, height and speed on one line. In a narrow card it splits
+   into two lines instead, without the dot. */
+.iss-tracker {
+    container-type: inline-size;
+}
+
+.iss-readout {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.5rem;
+}
+
+.about-card .iss-readout p {
+    font-size: 0.75rem;
+}
+
+.about-card .iss-stats:not(:empty)::before {
+    content: '·';
+    margin-right: 0.5rem;
+}
+
+@container (max-width: 290px) {
+    .iss-readout {
+        flex-direction: column;
+    }
+
+    .about-card .iss-stats::before {
+        display: none;
+    }
+}

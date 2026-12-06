@@ -1,116 +1,2184 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <title>Magrathea</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magrathea · Ada</title>
+    <link rel="canonical" href="https://stairway.space/magrathea.html">
+    <meta name="description" content="Magrathea, Planet Manufacturing Division. Watch custom worlds being built, one order at a time.">
+    <meta name="theme-color" content="#000000">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="stairway.space">
+    <meta property="og:title" content="Magrathea">
+    <meta property="og:description" content="Planet Manufacturing Division. Now taking orders.">
+    <meta property="og:url" content="https://stairway.space/magrathea.html">
+    <meta property="og:image" content="https://stairway.space/images/magrathea-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/svg+xml" href="images/stairway-icon.svg">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/stairway-icon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/stairway-icon-180.png">
+    <!-- fonts load without blocking the page: the starfield starts right away and the text swaps in when ready -->
+    <link rel="stylesheet" href="css/fonts.css" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="css/fonts.css"></noscript>
     <style>
-        body {
+        :root {
+            --fg: #e6ecf5;
+            --mute: #8b9cb3;
+            --accent: #4a9eff;
+            --scan: #7fe3ff;
+            --gold: #ffcf6e;
+            --panel: rgba(10, 15, 28, 0.84);
+            --panel-border: rgba(127, 227, 255, 0.16);
+            --mono: 'JetBrains Mono', monospace;
+            --display: 'Space Grotesk', sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
             margin: 0;
+            height: 100%;
+            background: #000;
+            color: var(--fg);
             overflow: hidden;
-            background: black;
-            height: 100vh;
+            font-family: var(--display);
+        }
+
+        #sky {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: pointer;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* keep these on their own GPU layers for good: otherwise, when their fade ends, the browser repaints
+           them (the big glowing title is expensive) and that shows up as a hitch */
+        #title, .division { will-change: opacity, transform; }
+
+        .back {
+            position: fixed;
+            top: 18px;
+            left: 20px;
+            z-index: 3;
+            font: 400 0.8rem var(--mono);
+            color: var(--mute);
+            text-decoration: none;
+            opacity: 0.7;
+            transition: opacity 0.2s, color 0.2s;
+        }
+        .back:hover, .back:focus-visible { opacity: 1; color: var(--accent); }
+
+        .credit {
+            position: fixed;
+            top: 18px;
+            right: 20px;
+            z-index: 3;
+            margin: 0;
+            font: 400 0.62rem var(--mono);
+            color: #6b778a;
+            letter-spacing: 0.04em;
+            pointer-events: none;
+        }
+
+        .masthead {
+            position: fixed;
+            top: 7vh;
+            left: 0;
+            right: 0;
+            z-index: 2;
+            text-align: center;
+            pointer-events: none;
         }
 
         #title {
-            position: absolute;
-            top: 50%;
+            margin: 0;
+            font: 700 clamp(2.2rem, 7vw, 4.6rem)/1 var(--display);
+            letter-spacing: 0.32em;
+            padding-left: 0.32em; /* balance the trailing letter-spacing */
+            background: linear-gradient(180deg, #ffffff 0%, #cfe6ff 45%, #7fb6ff 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            filter: drop-shadow(0 0 18px rgba(74, 158, 255, 0.35));
+            animation: arrive 3.4s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        .division {
+            margin: 0.9rem 0 0;
+            font: 400 clamp(0.7rem, 1.6vw, 0.9rem) var(--mono);
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: var(--mute);
+            animation: arrive 3.4s 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        /* transform + opacity only: the GPU can run this without re-laying-out the big glowing title every frame */
+        @keyframes arrive {
+            from { opacity: 0; transform: translateY(-10px) scale(1.06); }
+            to { opacity: 1; transform: none; }
+        }
+
+        /* Announcements (Vogons, awards, homage) */
+        .notice {
+            position: fixed;
+            top: calc(7vh + clamp(2.2rem, 7vw, 4.6rem) + 3.4rem);
             left: 50%;
-            transform: translate(-50%, -50%);
-            color: white;
-            font-family: 'Arial', sans-serif;
-            font-size: 3em;
-            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            z-index: 3;
+            max-width: min(640px, calc(100vw - 32px));
+            padding: 8px 14px;
+            border-radius: 4px;
+            font: 600 0.76rem/1.45 var(--mono);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            text-align: center;
+            opacity: 0;
+            transform: translate(-50%, -6px);
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            pointer-events: none;
+        }
+        .notice.show { opacity: 1; transform: translate(-50%, 0); }
+        .notice.vogon { color: #1d1606; background: #e3c04b; box-shadow: 0 0 24px rgba(227, 192, 75, 0.35); }
+        .notice.award { color: #ffe9a8; background: rgba(60, 45, 10, 0.65); border: 1px solid rgba(255, 207, 110, 0.5); }
+        .notice.calm {
+            color: var(--fg);
+            background: rgba(10, 15, 28, 0.65);
+            border: 1px solid rgba(139, 156, 179, 0.35);
+            text-transform: none;
+            letter-spacing: 0.02em;
+            font-weight: 400;
+        }
+
+        /* Order panel */
+        .order {
+            position: fixed;
+            left: 24px;
+            bottom: 64px;
             z-index: 2;
+            width: min(340px, calc(100vw - 48px));
+            padding: 16px 18px 14px;
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            font: 400 0.78rem/1.55 var(--mono);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+        .order.swap { opacity: 0; transform: translateY(6px); }
+
+        .order-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 2px 10px;
+            color: var(--mute);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            font-size: 0.68rem;
         }
 
-        .stars {
-            position: absolute;
-            width: 100%;
+        .order h2 {
+            margin: 6px 0 2px;
+            font: 600 1.35rem/1.2 var(--display);
+            color: #fff;
+        }
+
+        .order .cls { color: var(--scan); margin: 0 0 10px; }
+
+        .order dl { margin: 0 0 12px; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; }
+        .order dt { color: var(--mute); }
+        .order dd { margin: 0; }
+
+        .order ul { margin: 0 0 12px; padding-left: 1.1em; }
+        .order li::marker { color: var(--scan); }
+
+        .order.ff dl, .order.ff ul, .order.ff .plink { display: none; }
+
+        .bar {
+            height: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+        .bar i {
+            display: block;
             height: 100%;
-            transform: perspective(500px);
-            transform-style: preserve-3d;
+            width: 0;
+            background: linear-gradient(90deg, var(--accent), var(--scan));
+            box-shadow: 0 0 10px var(--scan);
+        }
+        .bar.fail i { background: #ff6b5a; box-shadow: 0 0 10px rgba(255, 107, 90, 0.8); }
+        .order.ff .bar i {
+            width: 100% !important;
+            background: repeating-linear-gradient(90deg, var(--accent) 0 10px, var(--scan) 10px 20px);
+            animation: ffbar 0.35s linear infinite;
+        }
+        @keyframes ffbar { to { background-position: 20px 0; } }
+
+        .status {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-top: 6px;
+            color: var(--mute);
+        }
+        .status.done { color: var(--gold); }
+        .status.fail { color: #ff8a7a; }
+
+        .plink {
+            display: inline-block;
+            margin-top: 10px;
+            color: var(--gold);
+            font-size: 0.72rem;
+            text-decoration: none;
+            border-bottom: 1px dotted rgba(255, 207, 110, 0.5);
+        }
+        .plink:hover, .plink:focus-visible { border-bottom-style: solid; }
+        .plink[hidden] { display: none; }
+
+        .hint {
+            position: fixed;
+            right: 24px;
+            bottom: 70px;
+            z-index: 2;
+            margin: 0;
+            font: 400 0.72rem var(--mono);
+            color: var(--mute);
+            letter-spacing: 0.06em;
+            opacity: 0.75;
+            pointer-events: none;
+        }
+        .hint-touch { display: none; }
+        body.ended .hint { opacity: 0; transition: opacity 3s ease; }   /* heat death: there is no next order */
+        @media (hover: none) {
+            .hint-mouse { display: none; }
+            .hint-touch { display: inline; }
         }
 
-        .star {
-            position: absolute;
-            width: 2px;
-            height: 2px;
-            background: white;
-            border-radius: 50%;
-            animation: travel linear infinite;
+        .jump {
+            position: fixed;
+            right: 24px;
+            bottom: 100px;
+            z-index: 3;
+            padding: 6px 10px;
+            font: 600 0.8rem var(--mono);
+            color: var(--scan);
+            background: var(--panel);
+            border: 1px solid var(--panel-border);
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
         }
-
-        @keyframes travel {
-            from {
-                transform: translateZ(0px) scale(1);
-                opacity: 1;
-            }
-            to {
-                transform: translateZ(1000px) scale(0);
-                opacity: 0;
-            }
-        }
+        .jump.show { opacity: 1; }
 
         #message {
-            position: absolute;
+            position: fixed;
             bottom: 20px;
-            width: 100%;
+            left: 0;
+            right: 0;
+            z-index: 2;
+            padding: 0 16px;
             text-align: center;
-            color: white;
-            font-family: Arial;
-            font-size: 0.8em;
-            opacity: 0.5;
+            color: var(--fg);
+            font: 400 0.75rem var(--mono);
+            opacity: 0.45;
+            text-decoration: none;
+            transition: opacity 0.2s;
+        }
+        #message:hover, #message:focus-visible { opacity: 0.9; }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            z-index: 4;
+            transform: translate(-50%, -50%) scale(0.9);
+            font: 700 clamp(1.4rem, 5vw, 2.6rem) var(--display);
+            letter-spacing: 0.1em;
+            color: var(--gold);
+            text-shadow: 0 0 24px rgba(255, 207, 110, 0.6);
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+        .toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        .toast.panic {   /* order #42: in large, friendly letters */
+            font-size: clamp(2.6rem, 10vw, 7rem);
+            letter-spacing: 0.04em;
+            color: #c4f25e;
+            text-shadow: 0 0 28px rgba(196, 242, 94, 0.55), 0 5px 0 #3d6b16;
+        }
+        .toast.panic.show { animation: panic 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) both, panic-wobble 1.4s 0.9s ease-in-out infinite; }
+        @keyframes panic {
+            from { transform: translate(-50%, -50%) scale(0.2) rotate(-14deg); }
+            to { transform: translate(-50%, -50%) scale(1) rotate(-4deg); }
+        }
+        @keyframes panic-wobble {
+            0%, 100% { transform: translate(-50%, -50%) rotate(-4deg); }
+            50% { transform: translate(-50%, -50%) scale(1.04) rotate(3deg); }
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        @media (max-width: 700px) {
+            .masthead { top: 9vh; }
+            .credit { top: 14px; right: 14px; font-size: 0.55rem; }
+            .order {
+                left: 12px;
+                right: 12px;
+                width: auto;
+                bottom: 52px;
+                padding: 12px 14px 10px;
+                font-size: 0.72rem;
+            }
+            .order ul { display: none; }
+            .order h2 { font-size: 1.1rem; }
+            .hint {
+                left: 0;
+                right: 0;
+                bottom: auto;
+                top: calc(9vh + 5.2rem);
+                text-align: center;
+                font-size: 0.62rem;
+            }
+            .jump { right: 12px; bottom: auto; top: calc(9vh + 6.8rem); }
+            .notice { top: calc(9vh + 7.2rem); font-size: 0.66rem; }
+            #message { bottom: 14px; font-size: 0.65rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #title, .division { animation: none; }
+            .notice, .toast { transition: none; }
+            .toast.panic.show { animation: none; }
         }
     </style>
 </head>
 <body>
-    <h1 id="title">MAGRATHEA</h1>
-    <div id="stars-container"></div>
+    <canvas id="sky" aria-hidden="true"></canvas>
+
+    <a class="back" href="index.html">&larr; stairway.space</a>
+    <p class="credit">Made with Opus 5.5</p>
+
+    <header class="masthead">
+        <h1 id="title">MAGRATHEA</h1>
+        <p class="division">Planet Manufacturing Division</p>
+    </header>
+
+    <div class="notice" id="notice" role="status"></div>
+
+    <section class="order" id="order" aria-label="Current order">
+        <div class="order-top"><span id="orderNo">Order #0001</span><span id="pTag">Custom build</span></div>
+        <h2 id="pName">&nbsp;</h2>
+        <p class="cls" id="pClass">&nbsp;</p>
+        <dl>
+            <dt>Client</dt><dd id="pClient">&nbsp;</dd>
+        </dl>
+        <ul id="pFeatures"></ul>
+        <div class="bar" id="pBarWrap"><i id="pBar"></i></div>
+        <div class="status" id="pStatusRow"><span id="pStatus">Warming up the forges</span><span id="pPct">0%</span></div>
+        <a class="plink" id="pLink" href="https://stairway.space/academic_materials/Magrathea.pdf" target="_blank" rel="noopener noreferrer" hidden></a>
+    </section>
+
+    <p class="hint"><span class="hint-mouse">click for the next order · hold to fast-forward</span><span class="hint-touch">tap for the next order · hold to fast-forward</span></p>
+    <div class="jump" id="jump"></div>
+
     <a id="message" href="https://hitchhikers.com">Planet Manufacturing Division in orbit around the twin suns Soulianis and Rahm in the heart of the Horsehead Nebula</a>
 
-    <script>
-        function createStars() {
-            const container = document.getElementById('stars-container');
-            const starCount = 500;
+    <div class="toast" id="toast">Don't Panic</div>
+    <p class="sr-only" id="announce" aria-live="polite"></p>
 
-            for (let i = 0; i < starCount; i++) {
-                const star = document.createElement('div');
-                star.className = 'star';
-                
-                // Random position
-                star.style.left = Math.random() * 100 + '%';
-                star.style.top = Math.random() * 100 + '%';
-                
-                // Random animation duration (1-3 seconds)
-                const duration = 1 + Math.random() * 2;
-                star.style.animationDuration = duration + 's';
-                
-                // Random animation delay
-                star.style.animationDelay = Math.random() * 2 + 's';
-                
-                container.appendChild(star);
+    <script>
+    (function () {
+        'use strict';
+
+        // ---------------------------------------------------------------
+        // Setup
+        // ---------------------------------------------------------------
+        const canvas = document.getElementById('sky');
+        const mainCtx = canvas.getContext('2d', { alpha: false });
+        let ctx = mainCtx;   // swapped for a hidden canvas during the GPU warm-up
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const $ = id => document.getElementById(id);
+
+        const TAU = Math.PI * 2;
+        const MILLION = 1000000;
+        const MAX_ORDER = 1e15;
+        const WELLS = [42, MILLION, MILLION + 1, MAX_ORDER];   // fast-forward always stops at these
+        const BUILD_SECONDS = 15, HOLD_SECONDS = 9, WARP_SECONDS = 1.8, INTRO_SECONDS = 4;
+        const HOLD_MS = 380;                        // press this long to start fast-forward
+        const FF_A = 2, FF_K = 1.25;                // fast-forward speed: A * e^(K t) orders per second
+        // Earth v1 demolition timeline (seconds after the build "finishes")
+        const T_SHIPS = 1.4, T_FLEET = 1.8, T_BEAM = 3.6, T_BOOM = 4.9, T_LEAVE = 5.8, T_MICE = 7.6;
+
+        const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+        const lerp = (a, b, k) => a + (b - a) * k;
+        const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+        const easeOut = t => 1 - Math.pow(1 - t, 3);
+        const easeBack = t => 1 + 2.70158 * Math.pow(t - 1, 3) + 1.70158 * Math.pow(t - 1, 2);
+
+        function rng(seed) { // mulberry32: the same seed always gives the same planet
+            return function () {
+                seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+                let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+                t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                return ((t ^ t >>> 14) >>> 0) / 4294967296;
+            };
+        }
+        function seedFor(n) { // spread order numbers (up to 1e15) into well-mixed 32-bit seeds
+            let x = (n % 4294967296) ^ Math.imul(Math.floor(n / 4294967296), 0x85EBCA6B) ^ 0x9E3779B9;
+            x = Math.imul(x ^ (x >>> 16), 0x7FEB352D);
+            x = Math.imul(x ^ (x >>> 15), 0x846CA68B);
+            return (x ^ (x >>> 16)) >>> 0;
+        }
+        const pick = (r, list) => list[(r() * list.length) | 0];
+
+        function hsl(h, s, l) { // -> "r,g,b"
+            h = (((h % 360) + 360) % 360) / 30; s = clamp(s, 0, 100) / 100; l = clamp(l, 0, 100) / 100;
+            const a = s * Math.min(l, 1 - l);
+            const f = n => { const k = (n + h) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+            return f(0) + ',' + f(8) + ',' + f(4);
+        }
+        const fill = (h, s, l) => 'rgb(' + hsl(h, s, l) + ')';
+
+        function sprite(size, stops) { // pre-rendered radial gradient, drawn with drawImage
+            const c = document.createElement('canvas');
+            c.width = c.height = size;
+            const g = c.getContext('2d'), r = size / 2;
+            const grad = g.createRadialGradient(r, r, 0, r, r, r);
+            for (const [o, col] of stops) grad.addColorStop(o, col);
+            g.fillStyle = grad;
+            g.fillRect(0, 0, size, size);
+            return c;
+        }
+
+        // ---------------------------------------------------------------
+        // Hand-made orders
+        // ---------------------------------------------------------------
+        const EARTH = {
+            base: ['#2a6cc0', '#123a73'], land: ['#4c8a3f', '#6f9a43', '#b49a62', '#8b7a4e'],
+            ice: true, clouds: 34, glow: '120,190,255', seed: 42, tilt: 0.41,
+            moons: [{ dist: 2.7, size: 0.27, speed: 0.1, phase: 2.2, color: '205,205,200' }]
+        };
+        const SAND_RING = [[1.45, 0.10, '232,210,170', 0.55], [1.62, 0.07, '200,170,130', 0.55], [1.8, 0.12, '240,225,195', 0.55], [2.02, 0.05, '180,150,115', 0.55]];
+        const TOWEL_RING = [[1.42, 0.07, '244,233,208', 0.85], [1.51, 0.06, '232,93,59', 0.85], [1.6, 0.06, '47,109,181', 0.85], [1.69, 0.06, '244,233,208', 0.85], [1.78, 0.05, '242,177,52', 0.85]];
+
+        const PRESETS = {
+            1: {
+                name: 'Aurum', cls: 'Luxury · solid gold', client: 'Undisclosed billionaire', tag: 'Showroom',
+                features: ['Surface: 24-karat throughout', 'Sunsets: guaranteed spectacular', 'Delivery: white-glove'],
+                base: ['#e0a93a', '#7a5212'], land: ['#ffd77a', '#f2c14e', '#c9922e'], glow: '255,205,110', spec: 0.4, seed: 7
+            },
+            2: {
+                name: 'Hyperion', cls: 'Gas giant · ringed', client: 'Galactic tourism board', tag: 'Showroom',
+                features: ['Rings: three tiers, ice and rock', 'Storms: decorative, mostly harmless', 'Moons: sold separately'],
+                kind: 'banded', bands: ['#e8c9a0', '#c99a6b', '#f3e2c4', '#b07b52', '#ead3ad', '#d2a679'], bandCount: 14,
+                storm: { lat: -0.35, lon: 1.2, color: '190,90,60', size: 1 }, glow: '240,200,150', ring: SAND_RING, size: 1.06, seed: 3
+            },
+            3: {
+                name: 'Glacius', cls: 'Ice world · minimalist', client: 'Frozen-goods conglomerate', tag: 'Showroom',
+                features: ['Glaciers: pre-polished', 'Temperature: bracing', 'Penguins: optional extra'],
+                base: ['#cfe9ff', '#6f9cc4'], land: ['#ffffff', '#e4f3ff', '#b9d8f2'], ice: true, clouds: 34, glow: '190,230,255',
+                spec: 0.3, mid: 'Freezing the glaciers', seed: 19
+            },
+            4: {
+                name: 'Pyra', cls: 'Volcanic · bespoke', client: 'Private collector', tag: 'Showroom',
+                features: ['Lava: fresh, still flowing', 'Night side: self-illuminating', 'Insurance: not included'],
+                base: ['#3a1d17', '#120807'], land: ['#ff6a1f', '#ffb13b', '#e0371a'], clusters: 9, perCluster: 10, blobMin: 0.05, blobMax: 0.15,
+                emissive: 0.5, heat: '255,90,30', glow: '255,120,60', mid: 'Stoking the volcanoes', seed: 11
+            },
+            5: {
+                name: 'Squish', cls: 'Novelty · soft rubber', client: 'Toy magnate (very rich, very bored)', tag: 'Showroom',
+                features: ['Material: soft rubber, as requested', 'Bounce: guaranteed', 'Earthquakes: mostly squeaky'],
+                base: ['#ff8fb8', '#b8406f'], land: ['#7fe0d0', '#ffd36e', '#a98bff'], clusters: 8, perCluster: 6, blobMin: 0.06, blobMax: 0.16,
+                glow: '255,150,200', spec: 0.5, wobble: true, mid: 'Inflating', seed: 5
+            },
+            42: {
+                name: 'DNA', cls: 'Homage · 1952–2001', client: 'Everyone who knows where their towel is', tag: 'In memoriam',
+                features: ['Towel: included, obviously', 'Instructions: large, friendly letters', 'Deadlines: audible whoosh on approach', 'Answer: 42 (question pending)'],
+                base: ['#2f8fb5', '#0f3a5c'], land: ['#5aa05a', '#86b35c', '#d9c38a'], ice: true, clouds: 26, glow: '150,230,170',
+                statuses: ['Pouring the core', 'Consulting Deep Thought', 'Calculating the Answer', 'Locating towel', 'Making a nice cup of tea'],
+                doneText: 'Complete · the Answer is 42', ring: TOWEL_RING, special: 'dna', hold: 18, seed: 1952
+            },
+            54: {
+                name: 'Six by Nine', cls: 'Prototype · discarded', client: 'Two mice (early draft)', tag: 'Prototype',
+                features: ['Question: what is six times nine?', 'Answer: 42 (in base 13)', 'Status: back to the drawing board'],
+                base: ['#1d3f73', '#0b1f40'], land: ['#cfe6ff'], landAlpha: 0.3, blueprint: true, glow: '127,227,255',
+                mid: 'Drafting continents', seed: 54
+            },
+            [MILLION]: Object.assign({}, EARTH, {
+                name: 'Earth v1', cls: 'Terrestrial · original · computer', client: 'Two mice (pan-dimensional, anonymous)', tag: 'Priority: ultimate',
+                features: ['Purpose: find the Question', 'Runtime: ten million years', 'Fjords: award-winning'],
+                statuses: ['Pouring the core', 'Laying down crust', 'Carving fjords (by hand)', 'Installing the computer', 'Running the program'],
+                special: 'earth1', hold: 11.5, link: 'Why order #1,000,000? Read the estimate →'
+            }),
+            [MILLION + 1]: Object.assign({}, EARTH, {
+                name: 'Earth v2', cls: 'Terrestrial · Mark Two · replacement', client: 'The same two mice (rush order)', tag: 'Rush replacement',
+                buildSeconds: 6,   // rush job: 2.5x faster than a normal build
+                features: ['Purpose: find the Question, again', 'Africa: hand-finished', 'Dolphins: invited back'],
+                statuses: ['Pouring the core (again)', 'Rebuilding Africa', 'Re-carving the fjords', 'Restocking the dolphins', 'Final polish'],
+                special: 'earth2', hold: 16, link: 'One more than the estimate. Read why →'
+            }),
+            // The very last order Magrathea will ever take.
+            [MAX_ORDER]: {
+                name: 'Milliways', cls: 'The Restaurant at the End of the Universe', client: 'Everyone who booked a table, eventually', tag: 'Final order',
+                features: ['Reservations: made after the fact', 'Floor show: the end of the Universe, nightly', 'Bill: settled by one penny of compound interest', 'Dress code: smart, time-proof'],
+                base: ['#3a2a4a', '#120a1a'], land: ['#ffd27a', '#ffb347', '#fff1c4'], clusters: 16, perCluster: 7, blobMin: 0.015, blobMax: 0.045,
+                emissive: 0.7, glow: '255,200,120', spec: 0.3, dome: true, tilt: 0.3,
+                statuses: ['Salvaging a ruined planet', 'Inflating the time bubble', 'Laying the tables', 'Hiring the band', 'Polishing the cutlery'],
+                special: 'milliways', hold: Infinity, seed: 1979, link: 'See the paperwork →'
+            }
+        };
+
+        // ---------------------------------------------------------------
+        // Generated orders: every number maps to its own planet
+        // ---------------------------------------------------------------
+        const TYPES = [
+            { w: 14, label: 'Terrestrial', mid: 'Sculpting continents', make: r => {
+                const h = 195 + r() * 35, lh = 70 + r() * 60;
+                return { hue: h, base: [fill(h, 65, 48), fill(h + 8, 70, 22)], land: [fill(lh, 45, 38), fill(lh + 20, 40, 46), fill(35, 40, 52), fill(lh - 30, 35, 30)],
+                    ice: r() < 0.6, clouds: 16 + (r() * 26 | 0), glow: hsl(h, 80, 70) };
+            } },
+            { w: 9, label: 'Desert', mid: 'Raking the dunes', make: r => {
+                const h = 18 + r() * 28;
+                return { hue: h, base: [fill(h, 55, 58), fill(h - 6, 50, 30)], land: [fill(h + 6, 60, 66), fill(h - 8, 55, 42), fill(h - 14, 50, 35)],
+                    clouds: r() < 0.3 ? 8 : 0, glow: hsl(h, 70, 65) };
+            } },
+            { w: 7, label: 'Ocean world', mid: 'Filling the oceans', make: r => {
+                const h = 180 + r() * 40;
+                return { hue: h, base: [fill(h, 75, 50), fill(h + 10, 80, 22)], land: [fill(45, 55, 70), fill(110, 45, 40)],
+                    clusters: 7, perCluster: 3, blobMin: 0.03, blobMax: 0.08, clouds: 34 + (r() * 12 | 0), glow: hsl(h, 85, 70) };
+            } },
+            { w: 7, label: 'Ice world', mid: 'Freezing the glaciers', make: r => {
+                const h = 190 + r() * 30;
+                return { hue: h, base: [fill(h, 50, 82), fill(h + 10, 40, 48)], land: ['#ffffff', fill(h, 60, 92), fill(h, 40, 75)],
+                    ice: true, clouds: r() < 0.5 ? 20 : 0, glow: hsl(h, 80, 85), spec: 0.35 };
+            } },
+            { w: 6, label: 'Volcanic', mid: 'Stoking the volcanoes', make: r => {
+                const h = r() < 0.8 ? 8 + r() * 30 : 180 + r() * 120;
+                return { hue: h, base: [fill(h, 30, 14), fill(h, 25, 6)], land: [fill(h, 100, 55), fill(h + 15, 100, 62), fill(h - 8, 90, 45)],
+                    clusters: 9, perCluster: 10, blobMin: 0.05, blobMax: 0.15, emissive: 0.5, heat: hsl(h, 100, 55), glow: hsl(h, 100, 60) };
+            } },
+            { w: 13, label: 'Gas giant', mid: 'Stirring the atmosphere', make: r => {
+                const f = r(), h = f < 0.5 ? 20 + r() * 30 : f < 0.8 ? 190 + r() * 40 : 270 + r() * 60;
+                const bands = [];
+                for (let i = 0; i < 6; i++) bands.push(fill(h + (r() - 0.5) * 30, 30 + r() * 40, 40 + r() * 40));
+                return { hue: h, kind: 'banded', bands, bandCount: 10 + (r() * 9 | 0), size: 1.02 + r() * 0.12, ringChance: 0.6, glow: hsl(h, 60, 70),
+                    storm: r() < 0.6 ? { lat: (r() - 0.5) * 1.2, lon: r() * TAU, color: hsl(h + (r() < 0.3 ? 150 : 0), 60, 45), size: 0.7 + r() * 0.8 } : null };
+            } },
+            { w: 5, label: 'Toxic', mid: 'Mixing the atmosphere', make: r => {
+                const h = 65 + r() * 40;
+                return { hue: h, base: [fill(h, 70, 40), fill(h + 20, 60, 18)], land: [fill(h - 20, 80, 55), fill(h + 10, 60, 30)],
+                    clouds: 30, cloudColor: fill(h - 10, 90, 72), glow: hsl(h, 90, 55) };
+            } },
+            { w: 6, label: 'Jungle', mid: 'Planting the jungle', make: r => {
+                const h = 95 + r() * 45;
+                return { hue: h, base: [fill(h, 55, 30), fill(h + 10, 55, 14)], land: [fill(h - 10, 60, 40), fill(h + 15, 50, 25), fill(h - 35, 50, 45)],
+                    clouds: 40, glow: hsl(h, 70, 55) };
+            } },
+            { w: 4, label: 'Crystal', mid: 'Growing crystals', make: r => {
+                const h = 260 + r() * 80;
+                return { hue: h, base: [fill(h, 50, 35), fill(h + 20, 60, 12)], land: [fill(h - 40, 90, 70), fill(h, 90, 65), fill(h + 40, 90, 75)],
+                    clusters: 10, perCluster: 6, blobMin: 0.04, blobMax: 0.12, emissive: 0.4, spec: 0.45, glow: hsl(h, 90, 70) };
+            } },
+            { w: 4, label: 'Metallic', mid: 'Polishing the chrome', make: r => {
+                const gold = r() < 0.25, h = gold ? 42 : 210, s = gold ? 70 : 8;
+                return { hue: h, base: [fill(h, s, 72), fill(h, s, 28)], land: [fill(h, s, 55), fill(h, s, 40)], spec: 0.55, glow: hsl(h, s + 10, 80) };
+            } },
+            { w: 6, label: 'Barren', mid: 'Placing craters', make: r => {
+                const h = 20 + r() * 30, s = 5 + r() * 20;
+                return { hue: h, base: [fill(h, s, 55), fill(h, s, 22)], land: [fill(h, s, 48), fill(h, s, 62)], clusters: 3, perCluster: 6,
+                    craters: 26, craterColor: fill(h, s, 24), rimColor: fill(h, s, 70), glow: hsl(h, s, 70) };
+            } },
+            { w: 3, label: 'Novelty', mid: 'Adding sprinkles', make: r => {
+                const h = r() * 360;
+                return { hue: h, base: [fill(h, 80, 78), fill(h, 60, 55)], land: [fill(h + 120, 80, 75), fill(h + 200, 80, 80), fill(h + 60, 90, 80)],
+                    clusters: 12, perCluster: 4, blobMin: 0.04, blobMax: 0.1, clouds: 10, cloudColor: '#fff0f8', glow: hsl(h, 90, 80), spec: 0.45 };
+            } },
+            { w: 2, label: 'Soft rubber', mid: 'Inflating', make: r => {
+                const h = r() * 360;
+                return { hue: h, base: [fill(h, 75, 62), fill(h, 60, 38)], land: [fill(h + 150, 70, 65), fill(h + 40, 80, 70)],
+                    clusters: 8, perCluster: 6, blobMin: 0.06, blobMax: 0.16, wobble: true, spec: 0.5, glow: hsl(h, 80, 70) };
+            } }
+        ];
+        const TYPE_WEIGHT = TYPES.reduce((sum, t) => sum + t.w, 0);
+
+        const SYL = ['ka', 'zor', 'ul', 'tri', 'an', 'bel', 'gor', 'vex', 'qua', 'lis', 'mor', 'dra', 'xi', 'op', 'nu', 'tha', 'ro', 'sel', 'van', 'pyr',
+            'ith', 'oon', 'zar', 'ben', 'flo', 'rax', 'mel', 'cor', 'dex', 'ly', 'sa', 'ter', 'vo', 'eph', 'um', 'ga', 'li', 'nox', 'tal', 'bra'];
+        const SUFFIX = ['', '', '', '', ' Prime', ' Minor', ' Major', ' II', ' III', ' IV', ' VII', ' Deluxe', ' Classic', ' Mk III', ' Beta', ' Plus', ' (Unbranded)', ' Lite'];
+        const STYLES = ['bespoke', 'artisanal', 'budget', 'limited edition', 'pre-owned', 'refurbished', 'luxury', 'minimalist', 'rush job',
+            'off-the-shelf', 'heirloom', 'experimental', 'show model', 'eco-friendly', 'family size', 'compact', 'vintage', 'deluxe'];
+        const CLIENT_A = ['Anonymous', 'Retired', 'Extremely wealthy', 'Slightly evil', 'Bored', 'Mysterious', 'Recently divorced', 'Sentient', 'Exiled',
+            'Overcaffeinated', 'Minor', 'Grand', 'Reclusive', 'Former', 'Self-made', 'Very old', 'Unreasonably tall'];
+        const CLIENT_B = ['billionaire', 'hedge fund', 'emperor', 'archduchess', 'shipping magnate', 'pop star', 'oligarch', 'tax exile', 'art collector',
+            'bank', 'shell company', 'committee', 'consortium', 'superintelligence', 'influencer', 'tycoon', 'space pirate', 'lottery winner',
+            'retail chain', 'dynasty', 'cloud of perfume', 'hyperspace bypass planner', 'insurance company'];
+        const PLACES = ['Betelgeuse', 'Ursa Minor', 'Alpha Centauri', 'Santraginus V', 'Jaglan Beta', 'the Horsehead Nebula', 'Kakrafoon',
+            'Sector ZZ9 Plural Z Alpha', 'the Galactic East', 'a very small asteroid'];
+        const FEATURES = [
+            r => 'Gravity: ' + (0.3 + r() * 2.1).toFixed(2) + ' g',
+            r => 'Day length: ' + (5 + (r() * 60 | 0)) + ' hours',
+            (r, p) => p.kind === 'banded' ? 'Surface: none (sorry)' : 'Coastline: ' + (1000 + (r() * 900000 | 0)).toLocaleString('en-US') + ' km',
+            (r, p) => 'Moons: ' + (p.moons.length || 'none (client is allergic)'),
+            (r, p) => p.ring ? 'Rings: ' + pick(r, ['decorative', 'load-bearing', 'gift-wrapped', 'slightly crooked', 'imported', 'polished weekly']) : 'Rings: declined',
+            r => 'Weather: ' + pick(r, ['mild', 'dramatic', 'by appointment', 'mostly harmless', 'scented', 'perpetual drizzle', 'sarcastic']),
+            r => 'Mountains: ' + pick(r, ['tasteful', 'jagged', 'modular', 'hand-carved', 'suspiciously round', 'rented']),
+            r => 'Fjords: ' + pick(r, ['none', 'economy grade', 'award-adjacent', 'deluxe', 'extra wiggly']),
+            r => 'Warranty: ' + (1 + (r() * 900 | 0)) + ' million years',
+            r => 'Delivery: ' + pick(r, ['white hole express', 'flat-packed', 'gift-wrapped', 'next eon', 'collect in person']),
+            r => 'Atmosphere: ' + pick(r, ['breathable (mostly)', 'lavender-scented', 'thin but loyal', 'extra crispy', 'optional']),
+            r => 'Wildlife: ' + pick(r, ['sold separately', 'mostly friendly', 'extremely rare', 'very small', 'philosophical']),
+            r => 'Finish: ' + pick(r, ['matte', 'gloss', 'pearlescent', 'two-tone', 'brushed']),
+            r => 'Price: ' + pick(r, ['astronomical', 'on request', 'three small galaxies', 'do not ask', 'negotiable (it is not)']),
+            r => 'Oceans: ' + (r() * 96 | 0) + '% (' + pick(r, ['salted', 'unsalted', 'lightly salted']) + ')'
+        ];
+
+        function makeName(r) {
+            let s = '';
+            const n = r() < 0.35 ? 3 : 2;
+            for (let i = 0; i < n; i++) s += pick(r, SYL);
+            return s[0].toUpperCase() + s.slice(1) + pick(r, SUFFIX);
+        }
+
+        function makeRing(r, hue) {
+            const bands = [], icy = r() < 0.4, n = 2 + (r() * 3 | 0);
+            let rr = 1.35 + r() * 0.15;
+            for (let i = 0; i < n; i++) {
+                const width = 0.05 + r() * 0.12;
+                rr += width / 2;
+                bands.push([rr, width, icy ? hsl(205, 25, 78 + r() * 15) : hsl(hue + (r() - 0.5) * 40, 25 + r() * 30, 55 + r() * 30), 0.35 + r() * 0.4]);
+                rr += width / 2 + r() * 0.08;
+            }
+            return bands;
+        }
+
+        function makeMoons(r) {
+            const roll = r(), count = roll < 0.45 ? 0 : roll < 0.75 ? 1 : roll < 0.92 ? 2 : 3;
+            const moons = [];
+            for (let i = 0; i < count; i++) {
+                moons.push({ dist: 2.0 + i * 0.6 + r() * 0.3, size: 0.08 + r() * 0.12, speed: (0.14 + r() * 0.22) / (1 + i * 0.5) * (r() < 0.15 ? -1 : 1),
+                    phase: r() * TAU, color: hsl(r() * 360, 10 + r() * 25, 55 + r() * 25) });
+            }
+            return moons;
+        }
+
+        function generate(n) {
+            const r = rng(seedFor(n));
+            let roll = r() * TYPE_WEIGHT, type = TYPES[0];
+            for (const t of TYPES) { roll -= t.w; if (roll < 0) { type = t; break; } }
+            const p = type.make(r);
+            p.mid = type.mid;
+            p.name = makeName(r);
+            p.cls = type.label + ' · ' + pick(r, STYLES);
+            p.client = pick(r, CLIENT_A) + ' ' + pick(r, CLIENT_B) + (r() < 0.45 ? ' from ' + pick(r, PLACES) : '');
+            p.tilt = 0.18 + r() * 0.42;
+            p.spinSpeed = (0.05 + r() * 0.16) * (r() < 0.1 ? -1 : 1);
+            if (p.size === undefined) p.size = 0.82 + r() * 0.26;
+            if (r() < (p.ringChance || 0.14)) p.ring = makeRing(r, p.hue);
+            p.moons = makeMoons(r);
+            const picked = [];
+            while (picked.length < 3) { const i = r() * FEATURES.length | 0; if (picked.indexOf(i) < 0) picked.push(i); }
+            p.features = picked.map(i => FEATURES[i](r, p));
+            p.seed = (r() * 4294967296) >>> 0;
+            return p;
+        }
+
+        const DEFAULTS = {
+            kind: 'rocky', tilt: 0.38, spinSpeed: 0.12, size: 1, spec: 0.2, clouds: 0, cloudColor: '#ffffff', ice: false, ring: null, moons: [],
+            storm: null, emissive: 0, heat: null, landAlpha: 1, clusters: 6, perCluster: 15, blobMin: 0.1, blobMax: 0.27, craters: 0,
+            craterColor: '#333', rimColor: '#888', tag: 'Custom build', special: null, hold: HOLD_SECONDS, link: null, wobble: false,
+            blueprint: false, statuses: null, mid: null, buildSeconds: BUILD_SECONDS, doneText: null, dome: false
+        };
+
+        function planetFor(n) {
+            return finalizePlanet(PRESETS[n] ? Object.assign({}, PRESETS[n]) : generate(n), n);
+        }
+
+        function finalizePlanet(p, n) {
+            for (const k in DEFAULTS) if (p[k] === undefined) p[k] = DEFAULTS[k];
+            if (p.seed === undefined) p.seed = seedFor(n);
+            if (!p.statuses) p.statuses = ['Pouring the core', 'Laying down crust', p.mid || (p.kind === 'banded' ? 'Stirring the atmosphere' : 'Sculpting continents'), 'Seeding the weather', 'Final polish'];
+            if (n > MILLION + 1 && !PRESETS[n]) {
+                p.tag = 'Off the books';
+                if (!p.link) p.link = 'See the paperwork →';
+            }
+            return p;
+        }
+
+        const nameFor = n => (PRESETS[n] ? PRESETS[n].name : generate(n).name);
+
+        // Surface features: clustered blobs (continents, lava, crystals), craters, ice caps, clouds, bands.
+        function buildSurface(p) {
+            const r = rng(p.seed), blobs = [], clouds = [], bands = [];
+            if (p.kind === 'banded') {
+                const n = p.bandCount || 14;
+                for (let i = 0; i < n; i++) bands.push({ lat: -1.35 + (i / (n - 1)) * 2.7, color: p.bands[i % p.bands.length], width: 0.12 + 0.06 * Math.sin(i * 2.3) });
+            } else {
+                for (let c = 0; c < p.clusters; c++) {
+                    const clat = (r() - 0.5) * 2.2, clon = r() * TAU;
+                    for (let i = 0; i < p.perCluster; i++) {
+                        blobs.push({ lat: clamp(clat + (r() - 0.5) * 0.7, -1.45, 1.45), lon: clon + (r() - 0.5) * 0.9,
+                            size: p.blobMin + r() * (p.blobMax - p.blobMin), color: p.land[(r() * p.land.length) | 0] });
+                    }
+                }
+                for (let i = 0; i < p.craters; i++) {
+                    blobs.push({ lat: (r() - 0.5) * 2.6, lon: r() * TAU, size: 0.04 + r() * 0.1, color: p.craterColor, rim: p.rimColor, crater: true });
+                }
+                if (p.ice) {
+                    for (let i = 0; i < 14; i++) blobs.push({ lat: (i % 2 ? -1 : 1) * (1.3 + r() * 0.25), lon: r() * TAU, size: 0.1 + r() * 0.07, color: '#f4fbff' });
+                }
+            }
+            for (let i = 0; i < p.clouds; i++) clouds.push({ lat: (r() - 0.5) * 2.4, lon: r() * TAU, size: 0.05 + r() * 0.1 });
+            return { blobs, clouds, bands };
+        }
+
+        // ---------------------------------------------------------------
+        // State
+        // ---------------------------------------------------------------
+        let w = 0, h = 0, dpr = 1;
+        let order = 1, planet = null, surface = null;
+        let progress = 0, buildTime = 0, doneTime = 0, completed = false;
+        let spin = 0, cloudSpin = 0, moonTime = 0;
+        let cT = Math.cos(0.38), sT = Math.sin(0.38);
+        let warp = null, ff = null, warpIn = reduceMotion ? 0 : 1;
+        let mouseX = 0, mouseY = 0, parX = 0, parY = 0;
+        let A0 = 1;                                  // planet opacity this frame
+        let skyDim = 1, heat = 0, starCount = 0;     // heat death at the final order: skyDim 1 -> 0, heat 0 -> 1
+        const L = { cx: 0, cy: 0, R: 0 };            // layout this frame
+        const LIGHT = { x: 0, y: 0 };                // unit vector from planet toward the suns
+        let PX = 0, PY = 0, PZ = 0;                  // output of project()
+        const sparks = [];
+
+        // Easter-egg state
+        let seq = null, statusOverride = null, planetVisible = true, boomFlash = 0;
+        const shards = [], confetti = [], fallers = [], dolphins = [];
+
+        // Stars, in three colour groups so each group is drawn with one style
+        const TINT = ['255,255,255', '170,210,255', '255,220,170'];
+        const TINT_FILL = TINT.map(c => 'rgb(' + c + ')');
+        let starGroups = [[], [], []];
+        function resetStar(s, z) {
+            s.x = (Math.random() - 0.5) * 2; s.y = (Math.random() - 0.5) * 2; s.z = z;
+            s.fresh = true;
+            return s;
+        }
+        function makeStars(n) {
+            starGroups = [[], [], []];
+            for (let i = 0; i < n; i++) {
+                const roll = Math.random();
+                starGroups[roll < 0.7 ? 0 : roll < 0.85 ? 1 : 2].push(resetStar({ sx: 0, sy: 0, px: 0, py: 0 }, Math.random()));
             }
         }
 
-        // Create stars on load
-        window.addEventListener('load', createStars);
+        // Pre-rendered glows
+        const SUNS = [
+            { r: 1, dir: 1, flare: 'rgba(255,170,80,0.12)',
+              halo: sprite(256, [[0, 'rgba(255,170,80,0.35)'], [0.3, 'rgba(255,170,80,0.1)'], [1, 'rgba(255,170,80,0)']]),
+              core: sprite(64, [[0, '#ffffff'], [0.45, 'rgba(255,236,200,0.9)'], [1, 'rgba(255,236,200,0)']]) },
+            { r: 0.8, dir: -1, flare: 'rgba(120,170,255,0.12)',
+              halo: sprite(256, [[0, 'rgba(120,170,255,0.35)'], [0.3, 'rgba(120,170,255,0.1)'], [1, 'rgba(120,170,255,0)']]),
+              core: sprite(64, [[0, '#ffffff'], [0.45, 'rgba(225,240,255,0.9)'], [1, 'rgba(225,240,255,0)']]) }
+        ];
+        let glowSprite = null, glowColor = '';
+        const RED_GIANT = sprite(128, [[0, 'rgba(255,120,70,0.75)'], [0.35, 'rgba(220,60,30,0.3)'], [1, 'rgba(140,20,10,0)']]);
 
-        // Mouse movement effect
-        document.addEventListener('mousemove', (e) => {
-            const stars = document.querySelectorAll('.star');
-            const mouseX = e.clientX / window.innerWidth - 0.5;
-            const mouseY = e.clientY / window.innerHeight - 0.5;
+        const RING_N = 96, RING_SIN = new Float32Array(RING_N + 1), RING_COS = new Float32Array(RING_N + 1);
+        for (let i = 0; i <= RING_N; i++) { RING_SIN[i] = Math.sin((i / RING_N) * TAU); RING_COS[i] = Math.cos((i / RING_N) * TAU); }
 
-            stars.forEach(star => {
-                const speed = 20; // Adjust this value for different sensitivity
-                const x = (mouseX * speed) + '%';
-                const y = (mouseY * speed) + '%';
-                star.style.transform = `translate(${x}, ${y})`;
-            });
+        let resizeQueued = false;
+        function resize() {
+            resizeQueued = false;
+            w = window.innerWidth;
+            h = window.innerHeight;
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            if (w * h * dpr * dpr > 4.2e6) dpr = Math.sqrt(4.2e6 / (w * h));   // keep huge screens affordable
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            starCount = Math.round(clamp((w * h) / 2200, 220, 520));
+            makeStars(starCount);
+        }
+        window.addEventListener('resize', () => {
+            if (!resizeQueued) { resizeQueued = true; requestAnimationFrame(resize); }
         });
+
+        // Point on the planet -> screen offset on the unit sphere (PZ > 0 faces the viewer). No allocations.
+        function project(lat, lon) {
+            const cl = Math.cos(lat), a = lon + spin;
+            const x0 = cl * Math.sin(a), y0 = Math.sin(lat), z0 = cl * Math.cos(a);
+            PX = x0; PY = -(y0 * cT - z0 * sT); PZ = y0 * sT + z0 * cT;
+        }
+
+        // ---------------------------------------------------------------
+        // HUD
+        // ---------------------------------------------------------------
+        const orderEl = $('order'), orderNoEl = $('orderNo'), pTag = $('pTag'), pName = $('pName'), pClass = $('pClass');
+        const pClient = $('pClient'), pFeatures = $('pFeatures'), pBar = $('pBar'), barWrap = $('pBarWrap');
+        const pStatusRow = $('pStatusRow'), pStatus = $('pStatus'), pPct = $('pPct'), pLink = $('pLink');
+        const announce = $('announce'), noticeEl = $('notice'), toast = $('toast'), jumpEl = $('jump');
+        let lastPct = null, lastStatus = null, lastCls = null, lastWidth = -1;
+
+        const orderLabel = n => 'Order #' + (n < 10000 ? String(n).padStart(4, '0') : n.toLocaleString('en-US'));
+
+        function fmtRate(x) {
+            const units = [[1e12, 'T'], [1e9, 'B'], [1e6, 'M'], [1e3, 'k']];
+            for (const [v, u] of units) if (x >= v) return (x / v).toFixed(1) + u;
+            return x.toFixed(0);
+        }
+
+        function fillPanel() {
+            orderNoEl.textContent = orderLabel(order);
+            pTag.textContent = planet.tag;
+            pName.textContent = planet.name;
+            pClass.textContent = planet.cls;
+            pClient.textContent = planet.client;
+            pFeatures.textContent = '';
+            for (const f of planet.features) {
+                const li = document.createElement('li');
+                li.textContent = f;
+                pFeatures.appendChild(li);
+            }
+            if (planet.link) { pLink.textContent = planet.link; pLink.hidden = false; } else pLink.hidden = true;
+            announce.textContent = orderLabel(order) + ': ' + planet.name + ', ' + planet.cls;
+            lastPct = lastStatus = lastCls = null;
+            lastWidth = -1;
+        }
+
+        // Order #42 stalls at 42% to have a think about it.
+        const DNA_STALL_AT = 6.3, DNA_STALL_FOR = 3;
+        function buildFraction() {
+            let t = buildTime;
+            if (planet.special === 'dna') t = t < DNA_STALL_AT ? t : t < DNA_STALL_AT + DNA_STALL_FOR ? DNA_STALL_AT : t - DNA_STALL_FOR;
+            return clamp(t / planet.buildSeconds, 0, 1);
+        }
+
+        function statusText() {
+            if (progress >= 1) return planet.doneText || 'Complete · awaiting delivery';
+            if (planet.special === 'dna' && buildTime >= DNA_STALL_AT && buildTime < DNA_STALL_AT + DNA_STALL_FOR) return 'Thinking very hard about 42%';
+            const st = planet.statuses;
+            return progress < 0.15 ? st[0] : progress < 0.4 ? st[1] : progress < 0.65 ? st[2] : progress < 0.88 ? st[3] : st[4];
+        }
+
+        function pctText() {
+            if (planet.special === 'earth1') return (Math.min(progress, 0.9999) * 100).toFixed(2) + '%';
+            return Math.floor(progress * 100) + '%';
+        }
+
+        function updatePanel(now) {
+            if (ff) {
+                if (now - ff.shown > 60) {
+                    ff.shown = now;
+                    const n = Math.floor(ff.value);
+                    orderNoEl.textContent = orderLabel(n);
+                    pTag.textContent = 'Fast-forward';
+                    pName.textContent = nameFor(n);
+                    pClass.textContent = fmtRate(ff.rate) + ' orders per second';
+                    pStatus.textContent = ff.well === MILLION && ff.value > 900000 ? 'Something big is coming'
+                        : ff.well === MAX_ORDER && ff.value > 9e14 ? 'Approaching the end of the Universe' : 'Release to stop';
+                    pPct.textContent = '';
+                    lastPct = lastStatus = lastCls = null;
+                }
+                return;
+            }
+            let text, pct, cls;
+            if (statusOverride) { text = statusOverride.text; pct = statusOverride.pct; cls = statusOverride.cls; }
+            else { text = statusText(); pct = pctText(); cls = progress >= 1 ? 'done' : ''; }
+            const width = Math.round(progress * 1000) / 10;
+            if (width !== lastWidth) { lastWidth = width; pBar.style.width = width + '%'; }
+            if (pct !== lastPct) { lastPct = pct; pPct.textContent = pct; }
+            if (text !== lastStatus) { lastStatus = text; pStatus.textContent = text; }
+            if (cls !== lastCls) {
+                lastCls = cls;
+                pStatusRow.className = 'status' + (cls ? ' ' + cls : '');
+                barWrap.classList.toggle('fail', cls === 'fail');
+            }
+        }
+
+        let noticeTimer = 0, toastTimer = 0;
+        function notice(text, kind, ms) {
+            if (quiet) return;   // the background warm-up replays easter eggs; keep their messages off screen
+            noticeEl.textContent = text;
+            noticeEl.className = 'notice show ' + kind;
+            clearTimeout(noticeTimer);
+            if (ms) noticeTimer = setTimeout(hideNotice, ms);   // no ms: the notice stays
+        }
+        function hideNotice() { noticeEl.classList.remove('show'); }
+        function showToast(text, ms, style) {
+            if (quiet) return;
+            toast.textContent = text;
+            toast.className = 'toast show' + (style ? ' ' + style : '');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.remove('show'), ms || 2200);
+        }
+
+        // ---------------------------------------------------------------
+        // Orders, warps and fast-forward
+        // ---------------------------------------------------------------
+        function setOrder(n) {
+            order = n;
+            planet = planetFor(n);
+            surface = buildSurface(planet);
+            cT = Math.cos(planet.tilt);
+            sT = Math.sin(planet.tilt);
+            progress = reduceMotion ? 1 : 0;
+            buildTime = doneTime = 0;
+            completed = false;
+            seq = statusOverride = null;
+            planetVisible = true;
+            boomFlash = 0;
+            sparks.length = shards.length = confetti.length = fallers.length = dolphins.length = 0;
+            hideNotice();
+            fillPanel();
+            if (skyDim < 1 || heat > 0) { skyDim = 1; heat = 0; makeStars(starCount); }   // time-travelled away from the end
+            document.body.classList.remove('ended');
+            try { history.replaceState(null, '', n === 1 ? location.pathname + location.search : '#' + n); } catch (e) { /* not available here */ }
+        }
+
+        // There is no order after the last one.
+        const nextOrder = () => Math.min(MAX_ORDER, order + 1);
+
+        function startWarp(target) {
+            if (warp || ff) return;
+            target = clamp(Math.floor(target), 1, MAX_ORDER);
+            if (reduceMotion) { setOrder(target); return; }
+            warp = { t: 0, target: target, swapped: false };
+            orderEl.classList.add('swap');
+        }
+
+        function startFF() {
+            let well = 0;
+            for (const v of WELLS) if (v > order) { well = v; break; }
+            ff = { t: 0, value: order, rate: FF_A, well: well, shown: 0 };
+            orderEl.classList.add('ff');
+            hideNotice();
+        }
+
+        function updateFF(dt) {
+            ff.t += dt;
+            let rate = Math.min(FF_A * Math.exp(FF_K * ff.t), 1e15);
+            if (ff.well) {
+                // Brake once the well is less than a quarter second away. The remaining distance then shrinks by a
+                // fixed fraction per frame, so the digits roll down over ~2.5 s whatever the size of the number.
+                // The distance is tracked on its own: near 1e15 a double only resolves steps of 0.125, so working it
+                // out from the order count (or adding tiny steps to it) can round to zero progress and stall.
+                if (!ff.brake && rate * 0.25 >= ff.well - ff.value) {
+                    ff.left = ff.well - ff.value;
+                    ff.brake = Math.max(4, Math.log(Math.max(ff.left, 2)) / 2.5);
+                }
+                if (ff.brake) {
+                    ff.left *= Math.exp(-ff.brake * dt);
+                    ff.value = ff.well - ff.left;
+                    ff.rate = Math.max(1, ff.left * ff.brake);
+                    if (ff.left < 0.5) {
+                        ff.value = ff.well;
+                        if (pressing) { pressing = false; suppressUp = true; }   // ignore the release that is still coming
+                        endFF(ff.well);
+                    }
+                } else {
+                    ff.value += rate * dt;
+                    ff.rate = rate;
+                }
+                return;
+            }
+            ff.value = Math.min(ff.value + rate * dt, MAX_ORDER);
+            ff.rate = rate;
+        }
+
+        function endFF(target) {
+            const n = target || Math.min(MAX_ORDER, Math.max(order + 1, Math.floor(ff.value)));
+            ff = null;
+            orderEl.classList.remove('ff');
+            warp = { t: WARP_SECONDS / 2, target: n, swapped: false };   // join the warp at its peak, then slow down
+        }
+
+        // ---------------------------------------------------------------
+        // Easter eggs
+        // ---------------------------------------------------------------
+        function onComplete() {
+            if (planet.special === 'earth1') startDemolition();
+            else if (planet.special === 'earth2') startAward();
+            else if (planet.special === 'dna') startHomage();
+            else if (planet.special === 'milliways') startMilliways();
+        }
+
+        function startDemolition() {
+            const r = rng(1979), ships = [], cracks = [];
+            for (let i = 0; i < 6; i++) ships.push({ a: -2.8 + i * 0.47, d: 1.65 + r() * 0.4, delay: i * 0.13, bob: r() * TAU, x: NaN, y: NaN });
+            for (let i = 0; i < 9; i++) {
+                const c = [0, 0];
+                let a = r() * TAU, len = 0;
+                for (let j = 0; j < 5; j++) { a += (r() - 0.5); len += 0.1 + r() * 0.12; c.push(Math.cos(a) * len, Math.sin(a) * len); }
+                cracks.push(c);
+            }
+            seq = { kind: 'earth1', t: 0, ships: ships, cracks: cracks, fleet: false, boom: false, mice: false };
+            statusOverride = { text: 'Program 99.99% complete', pct: '99.99%', cls: '' };
+            if (reduceMotion) {
+                seq.t = 99; seq.fleet = seq.boom = seq.mice = true;
+                planetVisible = false;
+                statusOverride = { text: 'Demolished · five minutes early', pct: '99.99%', cls: 'fail' };
+                notice('Vogon constructor fleet · demolition order: hyperspace bypass', 'vogon', 6000);
+                return;
+            }
+            for (let i = 0; i < 7; i++) {
+                const a = -Math.PI * (0.12 + 0.76 * Math.random());
+                dolphins.push({ x: Math.cos(a) * 0.95, y: Math.sin(a) * 0.95, vx: Math.cos(a) * (0.5 + Math.random() * 0.5),
+                    vy: Math.sin(a) * (0.6 + Math.random() * 0.5) - 0.25, delay: i * 0.12, life: 1 });
+            }
+            notice('So long, and thanks for all the fish', 'calm', 1700);
+        }
+
+        function explode() {
+            planetVisible = false;
+            boomFlash = 0.85;
+            statusOverride = { text: 'Demolished · five minutes early', pct: '99.99%', cls: 'fail' };
+            const r = rng(1979), cols = (planet.base || planet.bands || []).concat(planet.land || [], ['#ffffff', '#ffb35a']);
+            for (let i = 0; i < 110; i++) {
+                const a = r() * TAU, d = Math.sqrt(r()), sp = 0.35 + r() * 2.2;
+                shards.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, vx: Math.cos(a) * sp + (r() - 0.5) * 0.3, vy: Math.sin(a) * sp + (r() - 0.5) * 0.3,
+                    rot: r() * TAU, vr: (r() - 0.5) * 6, size: 0.03 + r() * 0.09, color: cols[(r() * cols.length) | 0], life: 1 });
+            }
+        }
+
+        function startAward() {
+            statusOverride = { text: 'Delivered · award-winning fjords', pct: '100%', cls: 'done' };
+            seq = { kind: 'earth2', t: reduceMotion ? 5 : 0 };
+            notice('Order #1,000,001 delivered · one more than the estimate', 'award', 6500);
+            if (reduceMotion) return;
+            const C = ['#ffcf6e', '#ffe9a8', '#4a9eff', '#7fe3ff', '#ffffff', '#ff8fb8'];
+            for (let i = 0; i < 160; i++) {
+                const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, sp = 0.9 + Math.random() * 1.7;
+                confetti.push({ x: (Math.random() - 0.5) * 0.5, y: -0.85, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * TAU,
+                    vr: (Math.random() - 0.5) * 14, size: 0.025 + Math.random() * 0.03, color: C[i % C.length], life: 1 });
+            }
+        }
+
+        function startHomage() {
+            seq = { kind: 'dna', t: reduceMotion ? 2 : 0, noted: false, stars42: null };
+            showToast("DON'T PANIC", 5200, 'panic');   // in large, friendly letters
+            if (reduceMotion) return;
+            // some of the background stars rearrange themselves into a 42
+            const c = document.createElement('canvas');
+            c.width = 120; c.height = 80;
+            const g = c.getContext('2d');
+            g.fillStyle = '#fff';
+            g.font = '700 72px "Space Grotesk", sans-serif';
+            g.textAlign = 'center';
+            g.textBaseline = 'middle';
+            g.fillText('42', 60, 42);
+            const px = g.getImageData(0, 0, 120, 80).data, stars = [];
+            for (let y = 0; y < 80; y += 3) {
+                for (let x = 0; x < 120; x += 3) {
+                    if (px[(y * 120 + x) * 4 + 3] > 128) stars.push({ x: x / 120, y: y / 80, sx: Math.random() * 2 - 0.5, sy: Math.random() * 2 - 0.5, ph: Math.random() * TAU });
+                }
+            }
+            seq.stars42 = stars;
+            fallers.push({ type: 'whale', x: L.cx - L.R * 1.2, y: -L.R * 0.9, vx: L.R * 0.2, vy: 0, rot: -0.3, vr: 0.12, delay: 0.9, s: L.R / 110 });
+            fallers.push({ type: 'pot', x: L.cx + L.R * 0.75, y: -L.R * 0.6, vx: -L.R * 0.06, vy: 0, rot: 0.2, vr: 1.2, delay: 1.3, s: L.R / 150 });
+        }
+
+        // The final order. Tonight's floor show is the heat death of the Universe, and there is no encore:
+        // the stars redden, dim and drift apart, the twin suns swell into red giants and burn out, the
+        // restaurant's lights fail, and what is left is a faint, uniform, featureless glow. It stays that way.
+        const HEAT_START = 2, HEAT_SECONDS = 14;
+        const FINAL_NOTICE = 'The Universe has reached heat death. No further orders will be taken.';
+        function startMilliways() {
+            statusOverride = { text: 'Open · last orders', pct: '100%', cls: 'done' };
+            seq = { kind: 'milliways', t: reduceMotion ? 99 : 0, stage: 0 };
+            notice("Welcome to Milliways · tonight's floor show: the end of the Universe", 'award', 3500);
+        }
+
+        function heatDeathSky(sky) {
+            const k = clamp((seq.t - HEAT_START) / HEAT_SECONDS, 0, 1), e = k * k * (3 - 2 * k);
+            heat = e;
+            skyDim = 1 - e;
+            sky.speed = 0.035 - 0.2 * e;   // everything drifts apart
+        }
+
+        function updateSequence() {
+            const s = seq;
+            if (s.kind === 'earth1') {
+                if (!s.fleet && s.t >= T_FLEET) {
+                    s.fleet = true;
+                    notice('Vogon constructor fleet · demolition order: hyperspace bypass', 'vogon', 4800);
+                    statusOverride = { text: 'Demolition crew on site', pct: '99.99%', cls: 'fail' };
+                }
+                if (!s.boom && s.t >= T_BOOM) { s.boom = true; explode(); }
+                if (!s.mice && s.t >= T_MICE) {
+                    s.mice = true;
+                    notice('Five minutes before the Question. The mice are ordering a replacement.', 'calm', 4000);
+                }
+            } else if (s.kind === 'milliways') {
+                const stages = [[HEAT_START, 'Last orders'], [7, 'Closing time'], [12, 'Lights out'], [HEAT_START + HEAT_SECONDS, 'Heat death · no further orders']];
+                while (s.stage < stages.length && s.t >= stages[s.stage][0]) {
+                    const final = s.stage === stages.length - 1;
+                    statusOverride = { text: stages[s.stage][1], pct: final ? '' : '100%', cls: final ? '' : 'done' };
+                    if (final) {
+                        notice(FINAL_NOTICE, 'calm', 0);   // stays up for good
+                        document.body.classList.add('ended');
+                    }
+                    s.stage++;
+                }
+            } else if (s.kind === 'dna' && !s.noted && s.t >= 1.4) {
+                s.noted = true;
+                notice('For Douglas Adams, 1952–2001, who always knew where his towel was', 'calm', 7500);
+            }
+        }
+
+        // ---------------------------------------------------------------
+        // Drawing: background
+        // ---------------------------------------------------------------
+        function drawStars(dt, speed, streak) {
+            const cx = w / 2, cy = h / 2, f = Math.max(w, h) * 0.25, dz = speed * dt;
+            for (let g = 0; g < 3; g++) {
+                const list = starGroups[g];
+                for (let i = 0; i < list.length; i++) {
+                    const s = list[i];
+                    s.px = s.sx; s.py = s.sy;
+                    s.z -= dz;
+                    if (s.z <= 0.02) resetStar(s, 1);
+                    else if (s.z > 1.6) s.z = 1.6;   // pulled back past the far plane (end of the Universe): park it
+                    const d = 1 - s.z;
+                    s.sx = cx + (s.x / s.z) * f - parX * d * 24;
+                    s.sy = cy + (s.y / s.z) * f - parY * d * 24;
+                    if (s.sx < -50 || s.sx > w + 50 || s.sy < -50 || s.sy > h + 50) {
+                        resetStar(s, 1);
+                        s.sx = cx + s.x * f; s.sy = cy + s.y * f;
+                    }
+                }
+            }
+            if (streak > 0.05) {
+                // One short stroke per star: GPUs draw many simple lines much faster than one huge path.
+                const k = streak > 1 ? 1 : streak;
+                for (let g = 0; g < 3; g++) {
+                    ctx.strokeStyle = TINT_FILL[g];
+                    for (const s of starGroups[g]) {
+                        if (s.fresh || s.z >= 0.97) continue;
+                        const d = 1 - s.z, a = d * 1.4;
+                        ctx.globalAlpha = (a > 1 ? 1 : a) * k * skyDim;
+                        ctx.lineWidth = 0.6 + d * 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(s.px, s.py);
+                        ctx.lineTo(s.sx, s.sy);
+                        ctx.stroke();
+                    }
+                }
+                ctx.globalAlpha = 1;
+            }
+            for (let g = 0; g < 3; g++) {
+                ctx.fillStyle = heat > 0 ? coolingTint(g) : TINT_FILL[g];
+                for (const s of starGroups[g]) {
+                    const d = 1 - s.z, a = d * 1.4;
+                    if (a > 0.02) {
+                        ctx.globalAlpha = (a > 1 ? 1 : a) * skyDim;
+                        const size = 0.5 + d * 1.6;
+                        ctx.fillRect(s.sx - size / 2, s.sy - size / 2, size, size);
+                    }
+                    s.fresh = false;
+                }
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        // Heat death: star colours cool toward a dull red as they fade.
+        function coolingTint(g) {
+            const c = TINT[g].split(',');
+            return 'rgb(' + Math.round(lerp(+c[0], 255, heat)) + ',' + Math.round(lerp(+c[1], 110, heat)) + ',' + Math.round(lerp(+c[2], 80, heat)) + ')';
+        }
+
+        function drawSuns(t) {
+            const small = w < 700;
+            const bx = w * (small ? 0.8 : 0.84) - parX * 16, by = h * (small ? 0.2 : 0.22) - parY * 12;
+            const orbit = Math.min(w, h) * 0.035, a = t * 0.18, base = Math.min(w, h) * 0.16;
+            // heat death: the suns swell into red giants, then go out
+            const giant = Math.sin(Math.PI * heat), swell = 1 + 1.3 * giant;
+            ctx.globalCompositeOperation = 'lighter';
+            for (const s of SUNS) {
+                const x = bx + s.dir * Math.cos(a) * orbit * swell, y = by + s.dir * Math.sin(a) * orbit * 0.55 * swell;
+                const R = base * s.r, c = 15.4 * s.r;
+                ctx.globalAlpha = skyDim * (1 - heat);
+                if (ctx.globalAlpha > 0.005) {
+                    ctx.drawImage(s.halo, x - R, y - R, R * 2, R * 2);
+                    ctx.drawImage(s.core, x - c, y - c, c * 2, c * 2);
+                    ctx.fillStyle = s.flare;
+                    ctx.fillRect(x - R * 0.9, y - 0.75, R * 1.8, 1.5);
+                }
+                if (giant > 0.005) {
+                    const G = R * 0.8 * swell;
+                    ctx.globalAlpha = 0.9 * giant;
+                    ctx.drawImage(RED_GIANT, x - G, y - G, G * 2, G * 2);
+                }
+            }
+            ctx.globalCompositeOperation = 'source-over';
+            ctx.globalAlpha = 1;
+            LIGHT.x = bx; LIGHT.y = by;   // turned into a direction once the planet position is known
+        }
+
+        // ---------------------------------------------------------------
+        // Drawing: the planet
+        // ---------------------------------------------------------------
+        function traceLat(lat, steps, cx, cy, R) {
+            let open = false;
+            for (let i = 0; i <= steps; i++) {
+                project(lat, (i / steps) * TAU);
+                if (PZ < 0) { open = false; continue; }
+                const x = cx + PX * R, y = cy + PY * R;
+                if (open) ctx.lineTo(x, y); else { ctx.moveTo(x, y); open = true; }
+            }
+        }
+
+        function traceLon(lon, steps, cx, cy, R) {
+            let open = false;
+            for (let i = 0; i <= steps; i++) {
+                project(-Math.PI / 2 + (i / steps) * Math.PI, lon);
+                if (PZ < 0) { open = false; continue; }
+                const x = cx + PX * R, y = cy + PY * R;
+                if (open) ctx.lineTo(x, y); else { ctx.moveTo(x, y); open = true; }
+            }
+        }
+
+        function drawGlow(cx, cy, R, a) {
+            if (glowColor !== planet.glow) {
+                glowColor = planet.glow;
+                glowSprite = sprite(256, [[0, 'rgba(' + glowColor + ',1)'], [0.667, 'rgba(' + glowColor + ',1)'], [1, 'rgba(' + glowColor + ',0)']]);
+            }
+            const G = R * 1.35;
+            ctx.globalAlpha = A0 * a;
+            ctx.drawImage(glowSprite, cx - G, cy - G, G * 2, G * 2);
+            ctx.globalAlpha = A0;
+        }
+
+        function drawRing(cx, cy, R, back, alpha) {
+            const ring = planet.ring;
+            if (!ring || alpha <= 0) return;
+            for (const [rr, width, col, a] of ring) {
+                ctx.strokeStyle = 'rgba(' + col + ',' + (a * alpha) + ')';
+                ctx.lineWidth = width * R;
+                ctx.beginPath();
+                let open = false;
+                for (let i = 0; i <= RING_N; i++) {
+                    const z0 = RING_COS[i];
+                    if ((z0 < 0) !== back) { open = false; continue; }
+                    const px = cx + RING_SIN[i] * rr * R, py = cy + z0 * sT * rr * R;
+                    if (open) ctx.lineTo(px, py); else { ctx.moveTo(px, py); open = true; }
+                }
+                ctx.stroke();
+            }
+        }
+
+        function drawBlobs(cx, cy, R, alpha) {
+            const list = surface.blobs;
+            for (let i = 0; i < list.length; i++) {
+                const b = list[i];
+                project(b.lat, b.lon);
+                if (PZ < -0.05) continue;
+                const fz = PZ > 1 ? 1 : PZ < 0 ? 0 : PZ, fade = PZ * 5;
+                ctx.globalAlpha = A0 * alpha * (fade > 1 ? 1 : fade < 0 ? 0 : fade);
+                const x = cx + PX * R, y = cy + PY * R, rx = b.size * R * (0.35 + 0.65 * fz), ry = b.size * R;
+                if (b.crater) {
+                    ctx.fillStyle = b.rim;
+                    ctx.beginPath(); ctx.ellipse(x - rx * 0.1, y - ry * 0.1, rx, ry, 0, 0, TAU); ctx.fill();
+                    ctx.fillStyle = b.color;
+                    ctx.beginPath(); ctx.ellipse(x + rx * 0.08, y + ry * 0.08, rx * 0.82, ry * 0.82, 0, 0, TAU); ctx.fill();
+                } else {
+                    ctx.fillStyle = b.color;
+                    ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill();
+                }
+            }
+            ctx.globalAlpha = A0;
+        }
+
+        function drawSurface(cx, cy, R, t) {
+            const p = planet;
+            if (p.kind === 'banded') {
+                const g = ctx.createLinearGradient(0, cy - R, 0, cy + R);
+                g.addColorStop(0, p.bands[0]);
+                g.addColorStop(1, p.bands[3 % p.bands.length]);
+                ctx.fillStyle = g;
+                ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+                ctx.globalAlpha = A0 * 0.85;
+                for (const b of surface.bands) {
+                    ctx.strokeStyle = b.color;
+                    ctx.lineWidth = R * b.width;
+                    ctx.beginPath();
+                    traceLat(b.lat, 64, cx, cy, R);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = A0;
+                if (p.storm) {
+                    project(p.storm.lat, p.storm.lon);
+                    if (PZ > 0) {
+                        ctx.fillStyle = 'rgba(' + p.storm.color + ',' + (0.75 * PZ) + ')';
+                        ctx.beginPath();
+                        ctx.ellipse(cx + PX * R, cy + PY * R, R * 0.16 * p.storm.size * (0.4 + 0.6 * PZ), R * 0.08 * p.storm.size, 0, 0, TAU);
+                        ctx.fill();
+                    }
+                }
+                return;
+            }
+
+            const g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.3, R * 0.1, cx, cy, R);
+            g.addColorStop(0, p.base[0]);
+            g.addColorStop(1, p.base[1]);
+            ctx.fillStyle = g;
+            ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+            drawBlobs(cx, cy, R, p.landAlpha);
+
+            if (p.heat) {
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.globalAlpha = A0 * (0.12 + 0.05 * Math.sin(t * 1.7));
+                ctx.fillStyle = 'rgb(' + p.heat + ')';
+                ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+                ctx.globalCompositeOperation = 'source-over';
+                ctx.globalAlpha = A0;
+            }
+
+            if (surface.clouds.length) {
+                ctx.fillStyle = p.cloudColor;
+                for (const c of surface.clouds) {
+                    project(c.lat, c.lon + cloudSpin);
+                    if (PZ < 0) continue;
+                    ctx.globalAlpha = A0 * 0.45 * (PZ * 4 > 1 ? 1 : PZ * 4);
+                    ctx.beginPath();
+                    ctx.ellipse(cx + PX * R, cy + PY * R, c.size * R * 1.8 * (0.35 + 0.65 * PZ), c.size * R * 0.6, 0, 0, TAU);
+                    ctx.fill();
+                }
+                ctx.globalAlpha = A0;
+            }
+        }
+
+        function drawShade(cx, cy, R) {
+            // bright spot on the sun-facing side, fading to a dark night side
+            const lx = cx + LIGHT.x * R * 0.55, ly = cy + LIGHT.y * R * 0.55;
+            const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, R * 1.9);
+            g.addColorStop(0, 'rgba(255,255,255,' + planet.spec + ')');
+            g.addColorStop(0.32, 'rgba(0,0,0,0)');
+            g.addColorStop(0.72, 'rgba(0,0,8,0.72)');
+            g.addColorStop(1, 'rgba(0,0,8,0.92)');
+            ctx.fillStyle = g;
+            ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        }
+
+        function drawWireframe(cx, cy, R, alpha) {
+            ctx.lineWidth = 1;
+            ctx.strokeStyle = 'rgba(127,227,255,' + (0.5 * alpha) + ')';
+            for (let k = 0; k < 12; k++) { ctx.beginPath(); traceLon((k / 12) * TAU, 32, cx, cy, R); ctx.stroke(); }
+            for (let k = -2; k <= 2; k++) { ctx.beginPath(); traceLat(k * 0.5, 64, cx, cy, R); ctx.stroke(); }
+            ctx.strokeStyle = 'rgba(127,227,255,' + (0.7 * alpha) + ')';
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, TAU);
+            ctx.stroke();
+        }
+
+        function drawMoons(cx, cy, R, back) {
+            const moons = planet.moons;
+            if (!moons.length) return;
+            const vis = A0 * clamp((progress - 0.6) / 0.4, 0, 1);
+            if (vis <= 0.01) return;
+            ctx.globalAlpha = vis;
+            for (const m of moons) {
+                const a = m.phase + moonTime * m.speed, z0 = Math.cos(a) * m.dist;
+                if ((z0 < 0) !== back) continue;
+                const mx = cx + Math.sin(a) * m.dist * R, my = cy + z0 * sT * R, mr = m.size * R;
+                const g = ctx.createRadialGradient(mx + LIGHT.x * mr * 0.5, my + LIGHT.y * mr * 0.5, mr * 0.05, mx, my, mr);
+                g.addColorStop(0, 'rgb(' + m.color + ')');
+                g.addColorStop(1, 'rgb(14,16,24)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(mx, my, mr, 0, TAU);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawPlanet(t, cx, cy, R) {
+            const p = planet;
+            ctx.save();
+            ctx.globalAlpha = A0;
+            if (p.wobble && progress >= 1 && !reduceMotion) {   // soft rubber: boing every few seconds
+                const wt = doneTime % 4, k = 0.085 * Math.exp(-2.4 * wt) * Math.sin(15 * wt);
+                ctx.translate(cx, cy);
+                ctx.scale(1 + k, 1 - k);
+                ctx.translate(-cx, -cy);
+            }
+
+            const built = ease(progress), scanY = cy - R + built * 2 * R;
+            drawGlow(cx, cy, R, (0.15 + 0.35 * built) * (1 - heat));
+            const ringA = clamp((progress - 0.75) / 0.25, 0, 1);
+            drawRing(cx, cy, R, true, ringA);
+
+            // finished part (above the scan line)
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(cx, cy, R, 0, TAU);
+            ctx.clip();
+            if (progress < 1) {
+                ctx.beginPath();
+                ctx.rect(cx - R - 2, cy - R - 2, R * 2 + 4, scanY - (cy - R) + 2);
+                ctx.clip();
+            }
+            drawSurface(cx, cy, R, t);
+            drawShade(cx, cy, R);
+            if (heat > 0) {   // heat death: the planet goes cold and dark
+                ctx.fillStyle = 'rgba(4,2,6,' + (0.85 * heat) + ')';
+                ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+            }
+            if (p.emissive) {   // lava, crystals and city lights glow through the night side
+                // as the Universe winds down the lights flicker, then fail
+                const fade = heat > 0 ? (1 - heat) * (heat > 0.25 ? 0.55 + 0.45 * Math.random() : 1) : 1;
+                if (fade > 0.01) {
+                    ctx.globalCompositeOperation = 'lighter';
+                    drawBlobs(cx, cy, R, (p.emissive + 0.15 * Math.sin(t * 2.2)) * fade);
+                    ctx.globalCompositeOperation = 'source-over';
+                }
+            }
+            ctx.restore();
+
+            if (progress < 1) {
+                // unfinished part (below the scan line): dark core + wireframe
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, R, 0, TAU);
+                ctx.clip();
+                ctx.beginPath();
+                ctx.rect(cx - R - 2, scanY, R * 2 + 4, cy + R - scanY + 2);
+                ctx.clip();
+                const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+                g.addColorStop(0, 'rgba(20,40,70,0.55)');
+                g.addColorStop(1, 'rgba(5,10,20,0.9)');
+                ctx.fillStyle = g;
+                ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+                drawWireframe(cx, cy, R, 1);
+                ctx.restore();
+
+                // scan beam
+                const dy = scanY - cy, half = Math.sqrt(Math.max(0, R * R - dy * dy));
+                if (half > 0.5) {
+                    ctx.globalCompositeOperation = 'lighter';
+                    const gb = ctx.createLinearGradient(0, scanY - 14, 0, scanY + 14);
+                    gb.addColorStop(0, 'rgba(127,227,255,0)');
+                    gb.addColorStop(0.5, 'rgba(127,227,255,0.35)');
+                    gb.addColorStop(1, 'rgba(127,227,255,0)');
+                    ctx.fillStyle = gb;
+                    ctx.fillRect(cx - half, scanY - 14, half * 2, 28);
+                    ctx.strokeStyle = 'rgba(200,245,255,0.95)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - half, scanY);
+                    ctx.lineTo(cx + half, scanY);
+                    ctx.stroke();
+                    ctx.globalCompositeOperation = 'source-over';
+                    if (!reduceMotion && sparks.length < 240) {
+                        for (let i = 0; i < 2; i++) {
+                            sparks.push({ x: cx + (Math.random() * 2 - 1) * half, y: scanY, vx: (Math.random() - 0.5) * 40, vy: -20 - Math.random() * 50, life: 1 });
+                        }
+                    }
+                }
+            } else {
+                // freshly finished: the wireframe fades out (prototypes keep theirs)
+                const fade = p.blueprint ? 0.85 : clamp(1 - doneTime / 1.5, 0, 1);
+                if (fade > 0) {
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R, 0, TAU);
+                    ctx.clip();
+                    drawWireframe(cx, cy, R, fade * 0.6);
+                    ctx.restore();
+                }
+            }
+
+            drawRing(cx, cy, R, false, ringA);
+            if (p.dome) drawDome(cx, cy, R, ringA);
+            ctx.restore();
+        }
+
+        function drawDome(cx, cy, R, alpha) {   // Milliways' time bubble
+            if (alpha <= 0) return;
+            alpha *= 1 - 0.75 * heat;   // the bubble outlasts everything else, but only just
+            const D = R * 1.55, show = 0;
+            const g = ctx.createRadialGradient(cx, cy, D * 0.6, cx, cy, D);
+            g.addColorStop(0, 'rgba(160,210,255,0)');
+            g.addColorStop(0.85, 'rgba(160,210,255,' + (0.08 + 0.14 * show) * alpha + ')');
+            g.addColorStop(1, 'rgba(200,235,255,' + (0.22 + 0.35 * show) * alpha + ')');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(cx, cy, D, 0, TAU);
+            ctx.fill();
+            ctx.lineWidth = Math.max(1, R * 0.012);
+            ctx.strokeStyle = 'rgba(210,240,255,' + (0.35 * alpha) + ')';
+            ctx.beginPath();
+            ctx.arc(cx, cy, D, 0, TAU);
+            ctx.stroke();
+            ctx.lineWidth = Math.max(1.5, R * 0.025);
+            ctx.strokeStyle = 'rgba(255,255,255,' + (0.45 * alpha) + ')';   // glint
+            ctx.beginPath();
+            ctx.arc(cx, cy, D * 0.9, Math.PI * 1.1, Math.PI * 1.42);
+            ctx.stroke();
+        }
+
+        function drawSparks(dt) {
+            if (!sparks.length) return;
+            ctx.globalCompositeOperation = 'lighter';
+            ctx.fillStyle = 'rgb(180,240,255)';
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const s = sparks[i];
+                s.life -= dt * 1.6;
+                if (s.life <= 0) { sparks[i] = sparks[sparks.length - 1]; sparks.pop(); continue; }
+                s.x += s.vx * dt;
+                s.y += s.vy * dt;
+                s.vy += 60 * dt;
+                ctx.globalAlpha = s.life * A0;
+                ctx.fillRect(s.x - 1, s.y - 1, 2, 2);
+            }
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = 'source-over';
+        }
+
+        // ---------------------------------------------------------------
+        // Drawing: easter eggs
+        // ---------------------------------------------------------------
+        function drawVogon(x, y, s) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.scale(s, s);
+            ctx.fillStyle = '#9c7b22'; ctx.fillRect(-44, -6, 88, 16);
+            ctx.fillStyle = '#e3c04b'; ctx.fillRect(-44, -12, 88, 16);
+            ctx.fillStyle = '#f6dc7a'; ctx.fillRect(-44, -12, 88, 4);
+            ctx.fillStyle = '#4f3f0e';
+            for (let k = 0; k < 7; k++) ctx.fillRect(-36 + k * 11, -3, 6, 3);
+            ctx.fillStyle = 'rgba(255,236,170,0.9)'; ctx.fillRect(44, -8, 5, 10);
+            ctx.restore();
+        }
+
+        function drawDemolition(t, cx, cy, R) {
+            const s = R / 150;
+            for (let i = 0; i < seq.ships.length; i++) {
+                const sh = seq.ships[i];
+                const kIn = easeOut(clamp((t - T_SHIPS - sh.delay) / 2.0, 0, 1)), kOut = clamp((t - T_LEAVE - sh.delay) / 2.2, 0, 1);
+                if (kIn <= 0 || kOut >= 1) { sh.x = NaN; continue; }
+                const sx = cx + Math.cos(sh.a) * R * sh.d * 1.25, sy = cy + Math.sin(sh.a) * R * sh.d * 0.62;
+                sh.x = lerp(w + 120 + i * 50, sx, kIn) - kOut * kOut * (w + 500);
+                sh.y = lerp(sy - h * 0.2, sy, kIn) - kOut * kOut * h * 0.15 + Math.sin(t * 1.6 + sh.bob) * R * 0.02;
+                drawVogon(sh.x, sh.y, s);
+            }
+
+            if (t > T_BEAM && t < T_BOOM) {
+                const k = clamp((t - T_BEAM) / 0.4, 0, 1);
+                ctx.globalCompositeOperation = 'lighter';
+                ctx.lineWidth = Math.max(1.5, R * 0.012);
+                for (let i = 0; i < seq.ships.length; i++) {
+                    const sh = seq.ships[i], dx = cx - sh.x, dy = cy - sh.y, len = Math.hypot(dx, dy);
+                    if (!(len > R)) continue;
+                    ctx.strokeStyle = 'rgba(190,255,120,' + (k * (0.55 + 0.45 * Math.sin(t * 40 + i * 1.7))) + ')';
+                    ctx.beginPath();
+                    ctx.moveTo(sh.x, sh.y);
+                    ctx.lineTo(cx - (dx / len) * R * 0.96, cy - (dy / len) * R * 0.96);
+                    ctx.stroke();
+                }
+                const ck = clamp((t - T_BEAM - 0.3) / 0.9, 0, 1);
+                if (ck > 0) {   // the crust starts to crack
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, R, 0, TAU);
+                    ctx.clip();
+                    ctx.strokeStyle = 'rgba(255,170,70,' + ck + ')';
+                    ctx.lineWidth = Math.max(1.2, R * 0.014);
+                    ctx.beginPath();
+                    for (const c of seq.cracks) {
+                        ctx.moveTo(cx + c[0] * R, cy + c[1] * R);
+                        for (let j = 2; j < c.length; j += 2) ctx.lineTo(cx + c[j] * R, cy + c[j + 1] * R);
+                    }
+                    ctx.stroke();
+                    ctx.restore();
+                }
+                ctx.globalCompositeOperation = 'source-over';
+            }
+
+            const e = t - T_BOOM;
+            if (e >= 0 && e < 2.2) {   // fireball and shockwave
+                ctx.globalCompositeOperation = 'lighter';
+                if (e < 1.6) {
+                    const k = 1 - e / 1.6, fr = R * (0.9 + e * 1.8);
+                    const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, fr);
+                    g.addColorStop(0, 'rgba(255,240,200,' + k + ')');
+                    g.addColorStop(0.35, 'rgba(255,150,60,' + (0.7 * k) + ')');
+                    g.addColorStop(1, 'rgba(255,80,20,0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, fr, 0, TAU);
+                    ctx.fill();
+                }
+                const k2 = 1 - e / 2.2;
+                ctx.strokeStyle = 'rgba(255,220,170,' + (0.7 * k2) + ')';
+                ctx.lineWidth = Math.max(2, R * 0.05 * k2);
+                ctx.beginPath();
+                ctx.arc(cx, cy, R * (1 + e * 2.6), 0, TAU);
+                ctx.stroke();
+                ctx.globalCompositeOperation = 'source-over';
+            }
+        }
+
+        function drawDolphins(dt, cx, cy, R) {
+            ctx.font = Math.max(14, R * 0.15) + 'px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            for (let i = dolphins.length - 1; i >= 0; i--) {
+                const d = dolphins[i];
+                if (d.delay > 0) { d.delay -= dt; continue; }
+                d.life -= dt / 2.8;
+                if (d.life <= 0) { dolphins[i] = dolphins[dolphins.length - 1]; dolphins.pop(); continue; }
+                d.x += d.vx * dt;
+                d.y += d.vy * dt;
+                d.vy += 0.3 * dt;
+                const ang = Math.atan2(d.vy, d.vx);
+                ctx.save();
+                ctx.translate(cx + d.x * R, cy + d.y * R);
+                if (d.vx > 0) { ctx.scale(-1, 1); ctx.rotate(Math.PI - ang); } else ctx.rotate(ang - Math.PI);   // the emoji faces left
+                ctx.globalAlpha = Math.min(1, d.life * 1.5);
+                ctx.fillText('\u{1F42C}', 0, 0);
+                ctx.restore();
+            }
+        }
+
+        function drawShards(dt, cx, cy, R) {
+            const drag = Math.pow(0.75, dt);
+            for (let i = shards.length - 1; i >= 0; i--) {
+                const s = shards[i];
+                s.life -= dt / 5.5;
+                if (s.life <= 0) { shards[i] = shards[shards.length - 1]; shards.pop(); continue; }
+                s.vx *= drag; s.vy *= drag;
+                s.x += s.vx * dt; s.y += s.vy * dt; s.rot += s.vr * dt;
+                const x = cx + s.x * R, y = cy + s.y * R, sz = s.size * R;
+                ctx.globalAlpha = s.life;
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.moveTo(x + Math.cos(s.rot) * sz, y + Math.sin(s.rot) * sz);
+                ctx.lineTo(x + Math.cos(s.rot + 2.2) * sz * 0.8, y + Math.sin(s.rot + 2.2) * sz * 0.8);
+                ctx.lineTo(x + Math.cos(s.rot + 4.0) * sz * 0.9, y + Math.sin(s.rot + 4.0) * sz * 0.9);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawConfetti(dt, cx, cy, R) {
+            const drag = Math.pow(0.4, dt);
+            for (let i = confetti.length - 1; i >= 0; i--) {
+                const c = confetti[i];
+                c.life -= dt / 4.5;
+                if (c.life <= 0) { confetti[i] = confetti[confetti.length - 1]; confetti.pop(); continue; }
+                c.vx *= drag;
+                c.vy = c.vy * drag + 1.6 * dt;
+                c.x += c.vx * dt; c.y += c.vy * dt; c.rot += c.vr * dt;
+                const sz = c.size * R, wdt = sz * Math.abs(Math.cos(c.rot)) + 0.5;
+                ctx.globalAlpha = Math.min(1, c.life * 2);
+                ctx.fillStyle = c.color;
+                ctx.fillRect(cx + c.x * R - wdt / 2, cy + c.y * R - sz * 0.3, wdt, sz * 0.6);
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        function drawBadge(t, cx, cy, R) {   // "Best fjords", for Earth v2
+            const k = easeBack(clamp((t - 0.3) / 0.7, 0, 1));
+            if (k <= 0.01) return;
+            const br = Math.max(40, R * 0.32) * k, bx = cx + R * 0.95, by = cy - R * 0.9 + Math.sin(t * 1.4) * 3;
+            ctx.save();
+            ctx.globalAlpha = A0;
+            const g = ctx.createRadialGradient(bx - br * 0.3, by - br * 0.3, br * 0.1, bx, by, br);
+            g.addColorStop(0, '#fff3c4');
+            g.addColorStop(0.6, '#f2c14e');
+            g.addColorStop(1, '#b07d1c');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(bx, by, br, 0, TAU);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,243,196,0.9)';
+            ctx.lineWidth = Math.max(1, br * 0.05);
+            ctx.beginPath();
+            ctx.arc(bx, by, br * 0.84, 0, TAU);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(110,72,8,0.5)';   // laurel leaves
+            for (let side = -1; side <= 1; side += 2) {
+                for (let i = 0; i < 6; i++) {
+                    const a = Math.PI / 2 + side * (0.55 + i * 0.3);
+                    ctx.save();
+                    ctx.translate(bx + Math.cos(a) * br * 0.66, by + Math.sin(a) * br * 0.66);
+                    ctx.rotate(a + side * 1.1);
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, br * 0.11, br * 0.045, 0, 0, TAU);
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+            ctx.fillStyle = '#5a3b06';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = '700 ' + Math.round(br * 0.25) + 'px "Space Grotesk", sans-serif';
+            ctx.fillText('BEST', bx, by - br * 0.22);
+            ctx.font = '700 ' + Math.round(br * 0.28) + 'px "Space Grotesk", sans-serif';
+            ctx.fillText('FJORDS', bx, by + br * 0.1);
+            ctx.restore();
+        }
+
+        function drawHomage(t, cx, cy, R) {   // order #42
+            if (seq.stars42 && w >= 700) {   // stars drift into a 42
+                const k = easeOut(clamp((t - 0.6) / 2.2, 0, 1)), size = Math.min(w, h) * 0.26, ox = w * 0.06, oy = h * 0.2;
+                ctx.fillStyle = '#e8f6ff';
+                for (const p of seq.stars42) {
+                    ctx.globalAlpha = A0 * (0.4 + 0.6 * k) * (0.7 + 0.3 * Math.sin(t * 3 + p.ph));
+                    ctx.fillRect(ox + lerp(p.sx, p.x, k) * size * 1.5 - 1.3, oy + lerp(p.sy, p.y, k) * size - 1.3, 2.6, 2.6);
+                }
+                ctx.globalAlpha = 1;
+            }
+            if (t > 1) {   // a Babel fish doing laps
+                const a = t * 0.8, rr = R * 1.32, z = Math.cos(a);
+                const x = cx + Math.sin(a) * rr, y = cy + z * sT * rr + Math.sin(t * 6) * R * 0.02;
+                if (!(z < 0 && Math.hypot(x - cx, y - cy) < R)) {
+                    ctx.save();
+                    ctx.translate(x, y);
+                    if (z > 0) ctx.scale(-1, 1);   // the emoji faces left; flip it when swimming right
+                    ctx.globalAlpha = A0 * clamp(t - 1, 0, 1);
+                    ctx.font = Math.max(16, R * 0.16) + 'px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('\u{1F420}', 0, 0);
+                    ctx.restore();
+                }
+            }
+        }
+
+        function drawWhale(x, y, s, rot) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.scale(s, s);
+            ctx.fillStyle = '#4f6f96';   // tail
+            ctx.beginPath();
+            ctx.moveTo(-50, 0);
+            ctx.quadraticCurveTo(-72, -4, -88, -24);
+            ctx.quadraticCurveTo(-78, -6, -70, 0);
+            ctx.quadraticCurveTo(-78, 6, -88, 24);
+            ctx.quadraticCurveTo(-72, 4, -50, 0);
+            ctx.fill();
+            ctx.fillStyle = '#5d7fa8';   // body and big square head
+            ctx.beginPath(); ctx.ellipse(0, 0, 62, 27, 0, 0, TAU); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(30, -3, 36, 25, 0, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#b8cde3';   // belly
+            ctx.beginPath(); ctx.ellipse(8, 14, 46, 9, 0, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#4f6f96';   // flipper
+            ctx.beginPath(); ctx.ellipse(6, 18, 14, 6, 0.6, 0, TAU); ctx.fill();
+            ctx.fillStyle = '#10213a';   // eye
+            ctx.beginPath(); ctx.arc(44, -6, 3.2, 0, TAU); ctx.fill();
+            ctx.strokeStyle = '#2d4766';   // mouth
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(62, 8); ctx.quadraticCurveTo(48, 14, 34, 12); ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawPot(x, y, s, rot) {   // a bowl of petunias
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.scale(s, s);
+            ctx.fillStyle = '#3f8f45';
+            ctx.beginPath(); ctx.ellipse(-14, -22, 12, 6, -0.6, 0, TAU); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(14, -22, 12, 6, 0.6, 0, TAU); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(0, -28, 6, 12, 0, 0, TAU); ctx.fill();
+            const flowers = [[-16, -30, '#c86bd8'], [0, -38, '#e58fe0'], [16, -30, '#9d4fc7'], [-7, -44, '#d77fe6'], [9, -45, '#b35ad6']];
+            for (const [fx, fy, col] of flowers) {
+                ctx.fillStyle = col;
+                ctx.beginPath(); ctx.arc(fx, fy, 8, 0, TAU); ctx.fill();
+                ctx.fillStyle = '#fff3a0';
+                ctx.beginPath(); ctx.arc(fx, fy, 2.4, 0, TAU); ctx.fill();
+            }
+            ctx.fillStyle = '#c8643b';
+            ctx.beginPath(); ctx.moveTo(-20, -14); ctx.lineTo(20, -14); ctx.lineTo(14, 18); ctx.lineTo(-14, 18); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#a64f2c';
+            ctx.fillRect(-23, -18, 46, 8);
+            ctx.restore();
+        }
+
+        function drawFallers(dt) {
+            const g = h * 0.11;
+            for (let i = fallers.length - 1; i >= 0; i--) {
+                const f = fallers[i];
+                if (f.delay > 0) { f.delay -= dt; continue; }
+                f.vy += g * dt;
+                f.x += f.vx * dt;
+                f.y += f.vy * dt;
+                f.rot += f.vr * dt;
+                if (f.y > h + 200) { fallers[i] = fallers[fallers.length - 1]; fallers.pop(); continue; }
+                if (f.type === 'whale') drawWhale(f.x, f.y, f.s, f.rot); else drawPot(f.x, f.y, f.s, f.rot);
+            }
+        }
+
+        function drawEffects(dt, cx, cy, R) {
+            if (seq) {
+                if (seq.kind === 'earth1') drawDemolition(seq.t, cx, cy, R);
+                else if (seq.kind === 'earth2' && A0 > 0.01) drawBadge(seq.t, cx, cy, R);
+                else if (seq.kind === 'dna' && A0 > 0.01) drawHomage(seq.t, cx, cy, R);
+            }
+            if (dolphins.length) drawDolphins(dt, cx, cy, R);
+            if (shards.length) drawShards(dt, cx, cy, R);
+            if (confetti.length) drawConfetti(dt, cx, cy, R);
+            if (fallers.length) drawFallers(dt);
+        }
+
+        // ---------------------------------------------------------------
+        // Loop
+        // ---------------------------------------------------------------
+        let last = -1;
+        function frame(now) {
+            if (warming) {
+                if (warmStart >= 0 && now - warmStart > WARM_MAX_MS) endWarmUp();   // never hold the intro back for long
+                else warmSlice(now);
+                if (warming) { idleFrame(now); requestAnimationFrame(frame); return; }
+            }
+            if (last < 0) last = now;   // the intro's clock starts on its first frame, not when the script loaded
+            const dt = Math.min((now - last) / 1000, 0.05);
+            last = now;
+            const t = now / 1000;
+
+            parX += (mouseX - parX) * Math.min(1, dt * 3);
+            parY += (mouseY - parY) * Math.min(1, dt * 3);
+
+            // input: a long press turns into fast-forward
+            if (pressing && !ff && !warp && order < MAX_ORDER && now - pressStart > HOLD_MS) startFF();
+            if (ff) updateFF(dt);
+
+            // build progress, then a pause, then the next order
+            if (!warp && !ff) {
+                if (progress < 1) {
+                    buildTime += dt;
+                    progress = buildFraction();
+                } else {
+                    if (!completed) { completed = true; onComplete(); }
+                    doneTime += dt;
+                    if (!reduceMotion && !pressing && doneTime > planet.hold) startWarp(nextOrder());
+                }
+            }
+            if (seq) { seq.t += dt; updateSequence(); }
+            if (!reduceMotion) {
+                spin += dt * planet.spinSpeed;
+                cloudSpin += dt * 0.03;
+                moonTime += dt;
+            }
+
+            // hyperspace: speed up, swap the order at the peak, slow down
+            let speed = 0.035, streak = 0, appear = 1, flash = 0;
+            if (warpIn > 0) {
+                // accelerate into hyperspace from the calm sky, then slow down as the planet arrives
+                warpIn = Math.max(0, warpIn - dt / INTRO_SECONDS);
+                const u = 1 - warpIn, RAMP = 0.15;
+                const k = u < RAMP ? ease(u / RAMP) : ease(1 - (u - RAMP) / (1 - RAMP));
+                speed += k * 2.4;
+                streak = k;
+                appear = u < RAMP ? 0 : 1 - k;
+            }
+            if (ff) {
+                const k = clamp(ff.t / 0.5, 0, 1), boost = clamp(Math.log10(ff.rate) / 7, 0, 1);
+                speed += k * (2.2 + 3 * boost);
+                streak = Math.max(streak, k);
+                appear = Math.min(appear, 1 - k);
+            }
+            if (warp) {
+                warp.t += dt;
+                const u = clamp(warp.t / WARP_SECONDS, 0, 1), bell = Math.sin(Math.PI * u);
+                speed += bell * bell * 3;
+                streak = Math.max(streak, bell);
+                appear = Math.min(appear, Math.abs(1 - 2 * u));
+                flash = Math.pow(bell, 6) * 0.2;
+                if (!warp.swapped && u >= 0.5) {
+                    warp.swapped = true;
+                    setOrder(warp.target);
+                    orderEl.classList.remove('swap');
+                }
+                if (u >= 1) warp = null;
+            }
+            boomFlash *= Math.exp(-dt * 4);
+            flash = Math.max(flash, boomFlash);
+            if (seq && seq.kind === 'milliways') {
+                const sky = { speed: speed, streak: streak };
+                heatDeathSky(sky);
+                speed = sky.speed;
+                streak = sky.streak;
+            }
+
+            render(t, dt, speed, streak, appear, flash);
+            updatePanel(now);
+            requestAnimationFrame(frame);
+        }
+
+        let noClear = false;
+        function render(t, dt, speed, streak, appear, flash) {
+            if (!noClear) ctx.clearRect(0, 0, w, h);   // opaque canvas: clears to black, much cheaper than painting black
+            drawStars(dt, speed, streak);
+            drawSuns(t);
+            if (heat > 0) {   // heat death: one faint, uniform, featureless glow
+                ctx.fillStyle = 'rgba(46,32,36,' + (0.5 * heat) + ')';
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            const small = w < 700;
+            L.cx = w / 2 + parX * 10;
+            L.cy = h * (small ? 0.43 : 0.53) + parY * 8;
+            L.R = Math.min(w, h) * (small ? 0.25 : 0.19);
+            let cx = L.cx, cy = L.cy;
+            if (seq && seq.kind === 'earth1' && seq.t > T_BEAM && seq.t < T_BOOM) {   // shake under the beams
+                const amp = L.R * 0.03 * Math.pow((seq.t - T_BEAM) / (T_BOOM - T_BEAM), 2);
+                cx += Math.sin(t * 73) * amp;
+                cy += Math.cos(t * 61) * amp;
+            }
+            const R = L.R * planet.size * (0.55 + 0.45 * appear);
+            const lx = LIGHT.x - cx, ly = LIGHT.y - cy, ll = Math.hypot(lx, ly) || 1;
+            LIGHT.x = lx / ll;
+            LIGHT.y = ly / ll;
+
+            A0 = appear;
+            if (appear > 0.01) {
+                drawMoons(cx, cy, R, true);
+                if (planetVisible) drawPlanet(t, cx, cy, R);
+                drawMoons(cx, cy, R, false);
+            }
+            drawSparks(dt);
+            drawEffects(dt, cx, cy, R);
+
+            if (flash > 0.002) {
+                ctx.fillStyle = 'rgba(200,225,255,' + flash + ')';
+                ctx.fillRect(0, 0, w, h);
+            }
+        }
+
+        // ---------------------------------------------------------------
+        // Pre-roll: the first time a GPU meets each kind of drawing (glows, additive light, clipped shapes,
+        // opaque vs. see-through fills, text...) it compiles a shader, which on Windows can freeze a frame for
+        // 50-150 ms. So before the intro, behind a black veil, draw one frame of everything this page ever draws.
+        // ---------------------------------------------------------------
+        const WARM_ROCKY = {
+            name: '', cls: '', client: '', features: [], base: ['#2a6cc0', '#123a73'], land: ['#4c8a3f', '#b49a62'],
+            ice: true, clouds: 12, glow: '120,190,255', ring: TOWEL_RING, moons: EARTH.moons, emissive: 0.4, heat: '255,90,30',
+            craters: 4, craterColor: '#333', rimColor: '#888', wobble: true, blueprint: true, dome: true, seed: 1
+        };
+        function usePlanet(p) {
+            planet = finalizePlanet(Object.assign({}, p), 0);
+            surface = buildSurface(planet);
+            cT = Math.cos(planet.tilt);
+            sT = Math.sin(planet.tilt);
+        }
+        // Each step sets up a scene and returns [speed, streak, appear, flash] for one rendered frame.
+        // First the real intro for the real first order, fast-forwarded: the planet fades in and grows while the
+        // build starts, then turns fully opaque. Skia picks different GPU programs as sizes and opacities change,
+        // so every stage the visible intro will pass through gets drawn once here.
+        const INTRO_SAMPLES = 48, intro = [];
+        for (let i = 0; i <= INTRO_SAMPLES; i++) {
+            intro.push(() => {
+                if (i === 0) usePlanet(planetFor(order));
+                const u = i / INTRO_SAMPLES, k = ease(1 - u);
+                progress = Math.min(1, u * INTRO_SECONDS / planet.buildSeconds);
+                spin = i * 0.27;              // the planet keeps turning in the real intro, so turn it here too
+                cloudSpin = i * 0.07;
+                return [0.035 + 2.4 * k, k, 1 - k, 0];
+            });
+        }
+        for (let i = 0; i < 12; i++) {
+            intro.push(() => { progress = 0.25 + i * 0.06; spin = 13 + i * 0.5; return [0.035, 0, 1, 0]; });
+        }
+        intro.push(() => { progress = 1; doneTime = 0.4; return [0.035, 0, 1, 0]; });
+        const WARM_STEPS = intro.concat([
+            () => { usePlanet(WARM_ROCKY); progress = 0.5; doneTime = 0; heat = 0.5; skyDim = 0.5; return [2.5, 1, 0.6, 0.15]; },
+            () => { progress = 1; doneTime = 2.1; return [0.035, 0, 1, 0]; },
+            () => { usePlanet(PRESETS[2]); progress = 0.6; return [1, 0.5, 0.8, 0]; },
+            () => { progress = 1; doneTime = 0.3; return [0.035, 0, 1, 0]; },
+            () => { usePlanet(WARM_ROCKY); progress = 1; startDemolition(); seq.t = T_BEAM + 0.8; return [0.035, 0, 1, 0]; },
+            () => { seq.t = T_BOOM + 0.3; explode(); return [0.035, 0, 1, 0.3]; },
+            () => { planetVisible = true; startAward(); seq.t = 1.5; return [0.035, 0, 1, 0]; },
+            () => { startHomage(); seq.t = 2; for (const f of fallers) { f.delay = 0; f.y = L.cy; } return [0.035, 0, 1, 0]; },
+            () => [0.035, 0, 0, 0], () => [0.035, 0, 0, 0], () => [0.035, 0, 0, 0]   // let the GPU catch up
+        ]);
+        // The warm-up runs in the background while the page is already visible: the starfield, suns and title
+        // show at once, and each frame spends about 6 ms drawing warm-up scenes into a hidden canvas. Each slice
+        // is handed to the GPU with createImageBitmap, which doesn't make the page wait for it. The intro starts
+        // when the GPU has worked through every scene, or after 3 seconds, whichever comes first.
+        let warmStep = reduceMotion ? WARM_STEPS.length : 0;
+        let warming = !reduceMotion, warmStart = -1, idleLast = -1, quiet = false;
+        let warmCanvas = null, warmCtx = null, warmStars = null;
+        const WARM_MAX_MS = 3000, WARM_SLICE_MS = 6;
+
+        function warmSlice(now) {
+            if (warmStart < 0) warmStart = now;
+            if (warmStep >= WARM_STEPS.length) return;   // all handed over; waiting for the GPU
+            if (!warmCtx) {
+                warmCanvas = document.createElement('canvas');
+                warmCanvas.width = canvas.width;
+                warmCanvas.height = canvas.height;
+                warmCtx = warmCanvas.getContext('2d', { alpha: false });
+                warmCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                const visible = starGroups;
+                makeStars(200);           // a separate starfield, so the warm-up never moves the visible stars
+                warmStars = starGroups;
+                starGroups = visible;
+            }
+            // the warm-up borrows global state; keep what the visible sky uses, and keep the page quiet
+            const visibleStars = starGroups, savedHeat = heat, savedDim = skyDim, t0 = performance.now();
+            ctx = warmCtx;
+            starGroups = warmStars;
+            noClear = true;
+            quiet = true;
+            try {
+                do {
+                    const s = WARM_STEPS[warmStep++]();
+                    render(now / 1000, 0.016, s[0], s[1], s[2], s[3]);
+                } while (warmStep < WARM_STEPS.length && performance.now() - t0 < WARM_SLICE_MS);
+            } finally {
+                ctx = mainCtx;
+                starGroups = visibleStars;
+                heat = savedHeat;
+                skyDim = savedDim;
+                noClear = false;
+                quiet = false;
+            }
+            const handed = createImageBitmap(warmCanvas).then(b => b.close(), () => {});
+            if (warmStep >= WARM_STEPS.length) handed.then(endWarmUp);
+        }
+
+        function endWarmUp() {
+            if (!warming) return;
+            warming = false;
+            if (warmCanvas) warmCanvas.width = warmCanvas.height = 0;   // free it
+            warmCanvas = warmCtx = warmStars = null;
+            // put the real first order back, drop anything the warm-up started, and begin the intro
+            setOrder(order);
+            clearTimeout(toastTimer);
+            toast.className = 'toast';
+            warpIn = 1;
+            last = -1;
+            document.body.classList.add('go');
+        }
+
+        // While warming up: a calm, slowly drifting sky, and the panel shows how far along the forges are.
+        function idleFrame(now) {
+            if (idleLast < 0) idleLast = now;
+            const dt = Math.min((now - idleLast) / 1000, 0.05);
+            idleLast = now;
+            parX += (mouseX - parX) * Math.min(1, dt * 3);
+            parY += (mouseY - parY) * Math.min(1, dt * 3);
+            ctx.clearRect(0, 0, w, h);
+            drawStars(dt, 0.035, 0);
+            drawSuns(now / 1000);
+            const pct = Math.round((100 * warmStep) / WARM_STEPS.length);
+            pBar.style.width = pct + '%';
+            pPct.textContent = pct + '%';
+        }
+
+        // ---------------------------------------------------------------
+        // Input
+        // ---------------------------------------------------------------
+        let pressing = false, pressStart = 0, suppressUp = false;
+
+        function press() {
+            if (pressing) return;
+            pressing = true;
+            suppressUp = false;
+            pressStart = performance.now();
+        }
+        function release() {
+            if (suppressUp) { suppressUp = false; pressing = false; return; }
+            if (warming) { pressing = false; return; }   // the intro hasn't started yet
+            if (!pressing) return;
+            pressing = false;
+            if (ff) endFF(0);
+            else if (order >= MAX_ORDER) showToast('Nothing left to build', 2000);   // the end is the end
+            else startWarp(nextOrder());
+        }
+        function cancelPress() {
+            if (ff) endFF(0);
+            pressing = false;
+            suppressUp = false;
+        }
+
+        window.addEventListener('pointermove', e => {
+            mouseX = e.clientX / w - 0.5;
+            mouseY = e.clientY / h - 0.5;
+        });
+        canvas.addEventListener('pointerdown', e => {
+            if (e.button !== 0) return;
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+            press();
+        });
+        canvas.addEventListener('pointerup', release);
+        canvas.addEventListener('pointercancel', cancelPress);
+        canvas.addEventListener('contextmenu', e => e.preventDefault());
+        window.addEventListener('blur', cancelPress);
+
+        // Typing a number and pressing Enter jumps to that order. Typing 42 is its own reward.
+        let digits = '', digitsTimer = 0, typed = '';
+        function showDigits() {
+            clearTimeout(digitsTimer);
+            if (!digits) { jumpEl.classList.remove('show'); return; }
+            jumpEl.textContent = 'Go to order #' + Number(digits).toLocaleString('en-US') + ' ⏎';
+            jumpEl.classList.add('show');
+            digitsTimer = setTimeout(() => { digits = ''; showDigits(); }, 4000);
+        }
+
+        window.addEventListener('keydown', e => {
+            if (e.code === 'Space' && (e.target === document.body || e.target === canvas)) {
+                e.preventDefault();
+                if (!e.repeat) press();
+                return;
+            }
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key >= '0' && e.key <= '9' && e.key.length === 1) {
+                if (digits.length < 16 && !(digits === '' && e.key === '0')) digits += e.key;
+                showDigits();
+            } else if (e.key === 'Enter' && digits) {
+                const n = Number(digits);
+                digits = '';
+                showDigits();
+                if (n !== order) startWarp(n);
+            } else if (e.key === 'Backspace' && digits) {
+                digits = digits.slice(0, -1);
+                showDigits();
+            } else if (e.key === 'Escape') {
+                digits = '';
+                showDigits();
+            }
+            typed = (typed + e.key).slice(-2);
+            if (typed === '42') showToast("Don't Panic", 2200);
+        });
+        window.addEventListener('keyup', e => {
+            if (e.code === 'Space') { e.preventDefault(); release(); }
+        });
+
+        // Orders can be linked directly: magrathea.html#1000000
+        function parseHash() {
+            const m = /^#(?:order-?)?([0-9][0-9,_]*)$/i.exec(location.hash);
+            if (!m) return 0;
+            const n = Number(m[1].replace(/[,_]/g, ''));
+            return n >= 1 && n <= MAX_ORDER ? Math.floor(n) : 0;
+        }
+        window.addEventListener('hashchange', () => {
+            const n = parseHash();
+            if (n && n !== order) startWarp(n);
+        });
+
+        resize();
+        setOrder(parseHash() || 1);
+        if (reduceMotion) document.body.classList.add('go');
+        requestAnimationFrame(frame);
+    })();
     </script>
 </body>
-
-
-
 </html>

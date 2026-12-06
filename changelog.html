@@ -1,15 +1,28 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>stairway.space | Changelog</title>
+    <title>Changelog · Ada</title>
+    <link rel="canonical" href="https://stairway.space/changelog.html">
     <meta charset="utf-8">
-    <link rel="stylesheet" href="css/styles.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="shortcut icon" href="images/favicon.ico">
-    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon-32.png">
-    <link rel="apple-touch-icon" sizes="180x180" href="images/apple-touch-icon.png">
-    <link rel="icon" sizes="192x192" href="images/android-chrome-192.png">
+    <meta name="description" content="Version history of stairway.space, the personal website of Ada.">
+    <meta name="theme-color" content="#0a0f1c">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="stairway.space">
+    <meta property="og:title" content="Changelog · Ada">
+    <meta property="og:description" content="Version history of stairway.space, the personal website of Ada.">
+    <meta property="og:url" content="https://stairway.space/changelog.html">
+    <meta property="og:image" content="https://stairway.space/images/main-card.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="stylesheet" href="css/styles.css?v=1.7.15">
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="shortcut icon" href="images/stairway-icon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/stairway-icon-32.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="images/stairway-icon-180.png">
+    <link rel="icon" sizes="192x192" href="images/stairway-icon-192.png">
+    <link rel="icon" type="image/svg+xml" href="images/stairway-icon.svg">
 </head>
 <body>
     <div id="wrapper">
@@ -17,122 +30,167 @@
             <div class="header-content">
                 <div class="logo-container">
                     <a href="index.html" class="logo-link">
-                        <img src="images/spacestairway.png" alt="stairway.space logo" class="site-logo" style="height:40px; margin-right:10px;" />
+                        <svg class="site-logo logo-svg" viewBox="0 0 40 40" width="40" height="40" aria-hidden="true" focusable="false"><defs><linearGradient id="lgFront" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#8fa3c0"/><stop offset="1" stop-color="#4a9eff"/></linearGradient><linearGradient id="lgTop" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#bfe0ff"/></linearGradient></defs><g class="step" style="--i:0" opacity="1"><polygon points="1.5,35.5 9.9,35.5 12.1,33.3 3.7,33.3" fill="url(#lgTop)"/><rect x="1.5" y="35.5" width="8.4" height="3.4" rx="0.4" fill="url(#lgFront)"/></g><g class="step" style="--i:1" opacity="0.9"><polygon points="6.8,30.1 14.5,30.1 16.7,27.9 9,27.9" fill="url(#lgTop)"/><rect x="6.8" y="30.1" width="7.7" height="3.4" rx="0.4" fill="url(#lgFront)"/></g><g class="step" style="--i:2" opacity="0.8"><polygon points="12.1,24.7 19.1,24.7 21.3,22.5 14.3,22.5" fill="url(#lgTop)"/><rect x="12.1" y="24.7" width="7" height="3.4" rx="0.4" fill="url(#lgFront)"/></g><g class="step" style="--i:3" opacity="0.6"><polygon points="17.4,19.3 23.7,19.3 25.9,17.1 19.6,17.1" fill="url(#lgTop)"/><rect x="17.4" y="19.3" width="6.3" height="3.4" rx="0.4" fill="url(#lgFront)"/></g><g class="step" style="--i:4" opacity="0.5"><polygon points="22.7,13.9 28.3,13.9 30.5,11.7 24.9,11.7" fill="url(#lgTop)"/><rect x="22.7" y="13.9" width="5.6" height="3.4" rx="0.4" fill="url(#lgFront)"/></g><path class="spark" d="M34 0.8Q34.7 5.3 39.2 6Q34.7 6.7 34 11.2Q33.3 6.7 28.8 6Q33.3 5.3 34 0.8Z" fill="#e8f3ff"/><circle class="speck" cx="7" cy="9" r="0.9" fill="#cfe6ff"/><circle class="speck" cx="16" cy="4" r="0.7" fill="#cfe6ff"/><circle class="speck" cx="24" cy="6.5" r="0.55" fill="#4a9eff"/></svg>
                         <span class="logo-text">stairway<span class="dot">.</span>space</span>
-                        <span class="logo-subtitle">damien koon</span>
+                        <span class="logo-subtitle"><span class="logo-tilde" aria-hidden="true">~</span>Ada</span>
                     </a>
                 </div>
                 <nav class="main-nav" aria-label="Main navigation">
                     <ul>
                         <li><a href="index.html">Home</a></li>
                         <li><a href="about.html">About Me</a></li>
-                        <li><a href="projects.html">Notes & Projects</a></li>
+                        <li><a href="projects.html">Work</a></li>
                         <li><a href="gallery.html">Gallery</a></li>
-                        <li><a href="contact.html">Contact</a></li>
                     </ul>
                 </nav>
             </div>
         </header>
+
         <main class="changelog">
-            <h1 class="main-title">Changelog</h1>
-            <section>
-                <div class="version-card fade-in">
-                    <h3>Ver. α-1.5</h3>
-                    <span class="changelog-date" style="color: var(--text-muted); font-size: 1rem;"><em>Published: 2/08/26</em></span>
+            <div class="changelog-header">
+                <h1 class="main-title">Changelog</h1>
+                <p class="changelog-intro">Everything that's changed on stairway.space, newest first.</p>
+            </div>
+
+            <ol class="changelog-timeline">
+                <li class="version-card is-latest" id="v1-1">
+                    <div class="version-head">
+                        <h2>Ver. 1.1 <span class="version-badge">Latest</span></h2>
+                        <time class="version-date" datetime="2026-12-04">Dec 4, 2026</time>
+                    </div>
                     <ul>
-                        <li>Removed CV and Resume pages, moved to PDF links in <a href="index.html">Home</a></li>
+                        <li><a href="about.html">About Me</a> is back, rebuilt from scratch with my story, research, and hobbies.</li>
+                        <li>Added a live ISS tracker: a tiny station circling a globe with real coastlines.</li>
+                        <li>Moved Email, Lichess, Reddit, and YouTube to About Me, so Home is less busy.</li>
+                        <li>Added About Me to every menu, and updated the sitemap and search settings.</li>
+                    </ul>
+                </li>
+
+                <li class="version-card" id="v1-0">
+                    <div class="version-head">
+                        <h2>Ver. 1.0</h2>
+                        <time class="version-date" datetime="2026-11-30">Nov 30, 2026</time>
+                    </div>
+                    <ul>
+                        <li>Redesigned <a href="index.html">Home</a>: a cleaner, centered layout, with links and CV side by side.</li>
+                        <li>Added a tesseract that follows your mouse across the starfield.</li>
+                        <li>Added a <a href="404.html">404 page</a> for links that drifted off into space.</li>
+                        <li>Added a Cardano (ADA) tip address to the footer, with a one-click copy button.</li>
+                        <li>Renamed Notes &amp; Projects to <a href="projects.html">Work</a>.</li>
+                        <li>Removed the About Me page.</li>
+                        <li>Behind the scenes: updated the sitemap and search engine settings.</li>
+                    </ul>
+                </li>
+
+                <li class="timeline-divider" aria-hidden="true"><span>Pre-release</span></li>
+
+                <li class="version-card stage-gamma" id="v-gamma">
+                    <div class="version-head">
+                        <h2><span class="ver-label">Ver. <span class="greek">&gamma;</span></span> <span class="stage-tag">Gamma</span></h2>
+                        <time class="version-date" datetime="2026-11-21">Nov 21, 2026</time>
+                    </div>
+                    <ul>
+                        <li>Redesigned logo and created website link-preview card.</li>
+                        <li>Rebuilt the starfield: sharper, smoother, and lighter on battery.</li>
+                        <li>Added the <a href="wentzell-disk.html">Wentzell Disk</a>.</li>
+                        <li><a href="magrathea.html">Magrathea</a> is back and open for business!</li>
+                        <li>Featured photos now always sit at the top of each column in the <a href="gallery.html">Gallery</a>.</li>
+                        <li>Fixed fonts not loading on several pages.</li>
+                        <li>Removed the Contact page.</li>
+                        <li>Redesigned this changelog.</li>
+                    </ul>
+                </li>
+
+                <li class="version-card stage-beta" id="v-beta-5">
+                    <div class="version-head">
+                        <h2><span class="ver-label">Ver. <span class="greek">&beta;</span><sub>5</sub></span> <span class="stage-tag">Beta</span></h2>
+                        <time class="version-date" datetime="2026-02-08">Feb 8, 2026</time>
+                    </div>
+                    <ul>
+                        <li>Removed CV and Resume pages, moved to PDF links in <a href="index.html">Home</a>.</li>
                         <li>Further optimized accessibility and SEO.</li>
                         <li>Fixed major visual issues with mobile viewing.</li>
-                        <li>Added a page for <a href="projects.html">research notes and project links.</a>
+                        <li>Added a page for <a href="projects.html">research notes and project links</a>.</li>
                     </ul>
-                </div>
-                <div class="version-card fade-in">
-                    <h3>Ver. α-1.4</h3>
-                    <span class="changelog-date" style="color: var(--text-muted); font-size: 1rem;"><em>Published: 6/15/25</em></span>
+                </li>
+
+                <li class="version-card stage-beta" id="v-beta-4">
+                    <div class="version-head">
+                        <h2><span class="ver-label">Ver. <span class="greek">&beta;</span><sub>4</sub></span> <span class="stage-tag">Beta</span></h2>
+                        <time class="version-date" datetime="2025-06-15">Jun 15, 2025</time>
+                    </div>
                     <ul>
                         <li>Heavy changes to website styling and optimized HTML structure.</li>
                         <li>Improved accessibility and SEO, and enhanced responsive design.</li>
-                        <li>Redesigned every page to have modern, visually appealing, and responsive look.</li>
-                        <li>Added stars effect in <a href="index.html">Home</a>, <a href="about.html">About Me</a>, <a href="changelog.html">Changelog</a> and <a href="gallery.html">Gallery</a> pages</li>
-                        <li>Changed <a href="gallery.html">Gallery</a> to be more uniform photo showcase and added borders</li>
-                        <li>Moved to new domain, <a href="https://stairway.space">stairway.space</a> </li>
+                        <li>Redesigned every page to have a modern, visually appealing, and responsive look.</li>
+                        <li>Added stars effect in <a href="index.html">Home</a>, About Me, <a href="changelog.html">Changelog</a> and <a href="gallery.html">Gallery</a> pages.</li>
+                        <li>Changed <a href="gallery.html">Gallery</a> to be a more uniform photo showcase and added borders.</li>
+                        <li>Moved to new domain, <a href="https://stairway.space">stairway.space</a>.</li>
                     </ul>
-                </div>
-                <div class="version-card fade-in">
-                    <h3>Ver. α-1.3</h3>
-                    <span class="changelog-date" style="color: var(--text-muted); font-size: 1rem;"><em>Published: 4/20/25</em></span>
+                </li>
+
+                <li class="version-card stage-beta" id="v-beta-3">
+                    <div class="version-head">
+                        <h2><span class="ver-label">Ver. <span class="greek">&beta;</span><sub>3</sub></span> <span class="stage-tag">Beta</span></h2>
+                        <time class="version-date" datetime="2025-04-20">Apr 20, 2025</time>
+                    </div>
                     <ul>
-                        <li>The <a href="contact.html">Contact page</a> is now working!</li>
-                        <li>Fixed formatting in Extended CV and improved quality and amount of information</li>
-                        <li>Created <a id="message" href="https://stairway.space/magrathea.html">Magrathea</a></li>
+                        <li>The Contact page is now working!</li>
+                        <li>Fixed formatting in Extended CV and improved quality and amount of information.</li>
+                        <li>Created <a id="message" href="https://stairway.space/magrathea.html">Magrathea</a>.</li>
                     </ul>
-                </div>
-                <div class="version-card fade-in">
-                    <h3>Ver. α-1.2</h3>
-                    <span class="changelog-date" style="color: var(--text-muted); font-size: 1rem;"><em>Published: 4/17/25</em></span>
+                </li>
+
+                <li class="version-card stage-beta" id="v-beta-2">
+                    <div class="version-head">
+                        <h2><span class="ver-label">Ver. <span class="greek">&beta;</span><sub>2</sub></span> <span class="stage-tag">Beta</span></h2>
+                        <time class="version-date" datetime="2025-04-17">Apr 17, 2025</time>
+                    </div>
                     <ul>
-                        <li>Created this <a href="changelog.html">changelog</a> and publicized the changelog for Ver. α.1.0-α.1.2</li>
-                        <li>Improved the formatting for the CV</li>
-                        <li>Biography lengthened</li>
+                        <li>Created this <a href="changelog.html">changelog</a> and publicized the changelog for Ver. <span class="greek">&alpha;</span> to <span class="greek">&beta;</span><sub>2</sub>.</li>
+                        <li>Improved the formatting for the CV.</li>
+                        <li>Biography lengthened.</li>
                     </ul>
-                </div>
-                <div class="version-card fade-in">
-                    <h3>Ver. α.1.1</h3>
-                    <span class="changelog-date" style="color: var(--text-muted); font-size: 1rem;"><em>Published: 4/13/25</em></span>
+                </li>
+
+                <li class="version-card stage-beta" id="v-beta-1">
+                    <div class="version-head">
+                        <h2><span class="ver-label">Ver. <span class="greek">&beta;</span><sub>1</sub></span> <span class="stage-tag">Beta</span></h2>
+                        <time class="version-date" datetime="2025-04-13">Apr 13, 2025</time>
+                    </div>
                     <ul>
-                        <li>Index page fleshed out</li>
-                        <li>Chess/LinkedIn/GitHub buttons rise on hover</li>
-                        <li>CV expanded</li>
-                        <li>robots.txt added</li>
+                        <li>Index page fleshed out.</li>
+                        <li>Chess/LinkedIn/GitHub buttons rise on hover.</li>
+                        <li>CV expanded.</li>
+                        <li>robots.txt added.</li>
                     </ul>
-                </div>
-                <div class="version-card fade-in">
-                    <h3>Ver. α-1.0</h3>
-                    <span class="changelog-date" style="color: var(--text-muted); font-size: 1rem;"><em>Published: 4/12/25</em></span>
+                </li>
+
+                <li class="version-card stage-alpha" id="v-alpha">
+                    <div class="version-head">
+                        <h2><span class="ver-label">Ver. <span class="greek">&alpha;</span></span> <span class="stage-tag">Alpha</span></h2>
+                        <time class="version-date" datetime="2025-04-12">Apr 12, 2025</time>
+                    </div>
                     <ul>
-                        <li>Initial commit</li>
-                        <li>Got the site up and running</li>
-                        <li>Pages added: about, contact, CV, gallery, index, resume</li>
-                        <li>About and CV are empty, and most pages are sparse</li>
-                        <li>Contact page has a form, but it's nonfunctional</li>
+                        <li>Initial commit.</li>
+                        <li>Got the site up and running.</li>
+                        <li>Pages added: about, contact, CV, gallery, index, resume.</li>
+                        <li>About and CV are empty, and most pages are sparse.</li>
+                        <li>Contact page has a form, but it's nonfunctional.</li>
                     </ul>
-                </div>
-            </section>
+                </li>
+            </ol>
         </main>
+
         <footer>
+            <p class="footer-tip"><strong>Cardano (ADA):</strong> <code>addr1v8c4s2wkafdr5xxcu0p9nxdm6alyvwspezp8352xgm2n4acquu74d</code><button type="button" class="copy-btn" aria-label="Copy wallet address" title="Copy wallet address" hidden><svg class="icon-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><svg class="icon-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></button><span class="copy-status" role="status" aria-live="polite"></span></p>
             <p>&copy; Copyright 2026. All Rights Reserved.</p>
             <p class="footer-changelog"><a href="changelog.html">Changelog</a></p>
         </footer>
     </div>
     <div class="stars"></div>
-    <script>
-        const stars = document.querySelector('.stars');
-        let scale = 1;
-        let lastFrame = performance.now();
-        let lastScroll = window.pageYOffset;
-
-        function animate() {
-            const now = performance.now();
-            const dt = (now - lastFrame) / 1000; // seconds
-            lastFrame = now;
-
-            // Constant forward drift
-            scale += 0.01 * dt;
-
-            // Scroll delta influence (can speed up or slow down)
-            const currentScroll = window.pageYOffset;
-            const deltaScroll = currentScroll - lastScroll;
-            scale += deltaScroll * 0.0001; // proportional boost; negative scroll pulls back
-            lastScroll = currentScroll;
-
-            if (scale < 1) scale = 1; // prevent inversion
-
-            stars.style.transform = `scale(${scale})`;
-            requestAnimationFrame(animate);
-        }
-
-        animate();
-    </script>
+    <script src="js/copy-wallet.js" defer></script>
+    <script src="js/stars.js" defer></script>
+    <script src="js/tesseract-cursor.js?v=4" defer></script>
 </body>
-
 </html>

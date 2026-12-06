@@ -1,8 +1,4 @@
-# robots.txt for https://stairway.space
-# Allow crawlers; disallow contact and form submission to reduce spam
 User-agent: *
 Allow: /
-Disallow: /contact.html
-Disallow: /formsubmission.html
 
 Sitemap: https://stairway.space/sitemap.xml

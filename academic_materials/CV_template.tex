@@ -1,0 +1,414 @@
+\documentclass[12pt,letterpaper,sans]{moderncv}
+
+% Template Courtesy of A.d.a. Kamden
+% This template is under the GNU Affero license,
+% a copyleft license; keep the comment block
+% Thank you! -Λ∂α
+%        .o.             .o8
+%       .888.           "888
+%      .8"888.      .oooo888   .oooo.
+%     .8' `888.    d88' `888  `P  )88b
+%    .88ooo8888.   888   888   .oP"888
+%   .8'     `888.  888   888  d8(  888
+%  o88o     o8888o `Y8bod88P" `Y888""8o
+
+% ~~ Packages ~~
+
+\usepackage[utf8]{inputenc}
+\usepackage[scale=0.92]{geometry}
+\usepackage[colorlinks=true, urlcolor=blue, linkcolor=blue, unicode]{hyperref}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{graphicx}
+
+% ~~~ Package Settings ~~~
+
+\moderncvstyle{classic}
+\moderncvcolor{black}
+
+\setlist[itemize]{noitemsep, topsep=0pt, leftmargin=1.2em}
+
+% ~~~ Macros ~~~
+
+% moderncv hardcodes \small on cventry bullet text this drops it so bullets render at the document font size
+\makeatletter
+\renewcommand*{\cventry}[7][.25em]{%
+  \cvitem[#1]{#2}{%
+    {\bfseries#3}%
+    \ifthenelse{\equal{#4}{}}{}{, {\slshape#4}}%
+    \ifthenelse{\equal{#5}{}}{}{, #5}%
+    \ifthenelse{\equal{#6}{}}{}{, #6}%
+    \strut%
+    \ifx&#7&%
+    \else{\newline{}\begin{minipage}[t]{\linewidth}#7\end{minipage}}\fi}}
+\makeatother
+
+\definecolor{subtle}{gray}{0.4}
+% Reference entry: {name}{title}{institution}{email}{phone}{relationship}
+\newcommand{\refentry}[6]{%
+  \begin{minipage}[t]{0.48\textwidth}\raggedright
+    \textbf{#1}, {\small #2}\\
+    {\small\textit{#3}}\\
+    {\small\href{mailto:#4}{#4}\ifx&#5&\else\ $\vert$\ #5\fi}\\
+    {\small\color{subtle}#6}
+  \end{minipage}}
+
+% Header for name, address, phone number - this code is very fragile, and only Claude and God know how it works
+\makeatletter
+\patchcmd{\makecvhead}{[b]{\makecvheadnamewidth}}{[c]{\makecvheadnamewidth}}{}{}
+\patchcmd{\makecvhead}{[b]{@{}r@{}}}{[c]{@{}r@{}}}{}{}
+\patchcmd{\makecvhead}{\if@left\raggedright\fi}{\centering}{}{}
+\patchcmd{\makecvhead}{\firstnamestyle{\@firstname\ }}{}{}{}
+\patchcmd{\makecvhead}{{\\[1.25em]\titlestyle{\@title}}}{{\\[1.25em]\titlestyle{\@title}}\\[2pt]{\footnotesize\slshape\color{color2}\faIcon{location-dot}~\href{https://maps.google.com}{123 Lorem Ave, Ipsum, ST 00000}\quad\mobilephonesymbol\href{tel:+15555550100}{+1 (555) 555-0100}}}{}{}
+\makeatother
+\renewcommand*{\namefont}{\fontsize{38}{40}\mdseries\upshape}
+
+% separator that allows a line break after the dot, never inside a course name
+\newcommand{\csep}{\kern.4em\textperiodcentered\hskip.4em plus .1em\relax}
+\setlength{\hintscolumnwidth}{2.6cm}
+
+% ~~~ Personal Data ~~~
+\name{}{Lorem I. Dolor}
+\email{lorem.dolor@example.com}
+\homepage{example.com}
+\social[github]{loremipsum}
+\social[linkedin]{loremipsum}
+
+\begin{document}
+\makecvtitle
+
+\newlength{\lblwd}\newlength{\lblwdb}
+\settowidth{\lblwd}{\small\textbf{Research Interests:}}
+\settowidth{\lblwdb}{\small\textbf{Personal Interests:}}
+\ifdim\lblwdb>\lblwd \setlength{\lblwd}{\lblwdb}\fi
+
+\vspace*{-14mm}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}l@{\hspace{0.4em}}X@{}}
+\makebox[\lblwd][s]{\textbf{Research Interests:}} &
+lorem ipsum (dolor, sit, amet) $\cdot$ consectetur adipiscing $\cdot$ sed do eiusmod tempor \\[2pt]
+\makebox[\lblwd][s]{\textbf{Personal Interests:}} &
+lorem $\cdot$ ipsum \& dolor sit amet $\cdot$ consectetur $\cdot$ adipiscing elit $\cdot$ sed
+\end{tabularx}
+\end{center}
+\vspace*{-4mm}
+
+% ~~~ Education ~~~
+\section{Education}
+
+\cventry{May 20XX}{B.A.\ in Philosophia Naturali}{Dolor Sit Amet University}{City, ST}{\textbf{GPA: X.XX/4.00}}{}
+
+\cventry{May 20XX}{A.A.\ in Rerum Natura}{Consectetur Adipiscing College (CAC)}{City, ST}{}{}
+
+\cventry{May 20XX}{A.A.S.\ in Securitate Retium}{Consectetur Adipiscing College (CAC)}{City, ST}{}{}
+
+
+\section{Publications}
+
+\cvitem{Mon 20XX}
+{\raggedright \textbf{L.\ I.\ Dolor - In praeparatione ad Ephemeridem Doctam} \\``Lorem Ipsum Dolor Sit Amet, Consectetur Adipiscing Elit, Sed Do Eiusmod Tempor''}
+
+
+% ~~~ Research ~~~
+
+\section{Research}
+
+\cventry{May 20XX- \\ Present}
+{Thesis Ultima: De Campis Scalaribus et Finibus Mobilibus\newline{\mdseries\slshape Dolor Sit Amet University}}
+{}
+{}
+{Supervisor: Dr. Lorem Ipsum}
+{
+\begin{itemize}
+    \item Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore $\cdot$ et dolore magna aliqua, ut enim ad minim veniam, quis nostrud exercitation ullamco laboris
+    \item Nisi ut aliquip ex ea commodo consequat, duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla
+    \item \textbf{Instabilitates complexas inveni} non proident, sunt in culpa qui officia deserunt mollit anim id est - \href{https://example.com}{\textbf{\underline{example.com/lorem}}}
+\end{itemize}
+}
+
+\cventry{Sep 20XX- \\ Aug 20XX}
+{De Reliquo Fulgore Eruptionum Gamma\newline{\mdseries\slshape Dolor Sit Amet University}}
+{}
+{}
+{Supervisor: Dr. Dolor Sit}
+{
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt
+  \item Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
+  \item Duis aute irure dolor in \textbf{computatro maximo} velit esse cillum dolore eu fugiat nulla pariatur, excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia
+  \item Sed ut perspiciatis unde omnis iste natus error, \textbf{spatium fere 85\% minuens} doloremque
+\end{itemize}
+}
+
+\cventry{Jan 20XX- \\ Nov 20XX}
+{Violatio Inaequalitatis in Machina Quantica - \href{https://example.com}{\underline{example.com/ipsum}}\newline{\mdseries\slshape Dolor Sit Amet University}}
+{}
+{}
+{Supervisor: Dr. Amet Consectetur}
+{
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet on a \textbf{machina quantica} elit sed do
+  \item Eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip $\cdot$ ex ea commodo consequat
+  \item Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat
+  \item Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt
+\end{itemize}
+}
+
+
+\cventry{May 20XX- \\ Jan 20XX}
+{Castella Harenae et Moenia Maris: Historia Litoris\newline{\mdseries\slshape Consectetur Adipiscing College}}
+{}
+{}
+{Supervisors: Dr. Lorem Ipsum, Dr. Dolor Sit}
+{
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore $\cdot$ et dolore magna aliqua, ut enim ad minim veniam
+  \item Quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat, duis aute irure dolor $\cdot$ \textbf{inquisitionem in librum puerilem verti}, \textit{Cillum Dolore}, eu fugiat nulla pariatur $\cdot$ Excepteur sint occaecat~cupidatat
+\end{itemize}
+}
+
+\newpage % This is placed in by hand, it should not appear in the document. Remove it if it's causing issues.
+
+% ~~~ Scholarships & Fellowships ~~~
+\section{Scholarships \& Fellowships}
+
+\cvitem{20XX}
+{\href{https://example.com}{\textbf{Praemium Astronautarum}} - \textbf{Fundatio Astronautarum} (national award, \$X,XXX)}
+
+\cvitem{20XX}
+{\href{https://example.com}{\textbf{Praemium Googlianum}} - \textbf{Societas Studiosorum} (national award, \$X,XXX)}
+
+\cvitem{20XX}
+{\textbf{Phi Theta Kappa Floridiana} - Lorem Ipsum Dolor Scholarship (\$X,XXX)}
+
+\cvitem{20XX}
+{\href{https://example.com}{\textbf{Praemium Cookianum}} - Semi-finalist}
+
+\cvitem{20XX}
+{\href{https://example.com}{\textbf{Praemium Scientiarum}} (\$X,XXX), \textbf{Praemium Collegii Honorum} (\$X,XXX)}
+
+% ~~~ Presentations ~~~
+\section{Presentations}
+
+\cvitem{Aug 20XX}
+{\textbf{``De Finibus Wentzellianis in Spatio Anti-de Sitter''}, Contributed oral presentation, Lorem Ipsum Conference, City, ST. \href{https://example.com}{\underline{Recorded Video}}}
+
+\cvitem{May 20XX}
+{\textbf{``Retia Neuralia ad Fulgores Orphanos Aestimandos''}, Contributed oral presentation, Dolore Magna Meeting, Aliqua University, Country. \href{https://example.com}{\underline{Slides}}}
+
+\cvitem{Apr 20XX}
+{\textbf{Inaequalitas CHSH}, Poster Presentation at Dolor Con 20XX, City, ST. \href{https://example.com}{\underline{Poster Abstract Book}}}
+
+\cvitem{Apr 20XX}
+{\textbf{Lectiones Tres de Inaequalitate CHSH}, Dolor Sit Amet University. \href{https://example.com}{\underline{Lecture Notes}}}
+
+% ~~~ Awards & Honors ~~~
+\section{Awards, Honors, and Membership}
+
+\cvitem{20XX-20XX}
+{(2$\times$) Lorem Ipsum Student of the Year (Department of Dolor, Sit and Amet Consectetur),\newline Lorem Ipsum Outstanding Student \textbf{(unus e tribus totius universitatis)}}
+
+\cvitem{20XX}
+{\textbf{Praemium Signi Phi Theta Kappa} and Sit Amet Award, Consectetur Award,\newline CAC Student Hall of Fame, Adipiscing Elit Among Students at CAC}
+
+\cvitem{Inducted}{Lorem Ipsum (20XX) $\cdot$ \textbf{Sigma Pi Sigma (MMXXV)} $\cdot$ Amet Consectetur (20XX)}
+
+\cvitem{Member}{Lorem Ipsum, Dolor, Sit Amet, and Consectetur Societies}
+
+\section{Teaching}
+
+\cventry{Aug 20XX- \\ Dec 20XX}
+{Adiutor Docendi, Officina Retium}
+{Consectetur Adipiscing College}
+{City, ST}
+{}
+{
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet, consectetur adipiscing, \textbf{custos decies centenorum milium} tempor
+  \item Incididunt ut labore et dolore magna aliqua in ut enim ad minim $\cdot$ quis nostrud exercitation
+\end{itemize}
+}
+
+
+% ~~~ Independent Projects ~~~
+
+\section{Independent Projects \& Expository Writing}
+
+\cventry{\mbox{20XX-Present}}
+{\href{https://example.com}{https://example.com}}
+{{\upshape Personal website $\cdot$ all five below at \href{https://example.com}{\underline{example.com/projects}}}}
+{}
+{}
+{
+\begin{itemize}
+  \item \textbf{Discus Wentzellianus}: dolor sit amet consectetur adipiscing elit $\cdot$ sed do eiusmod tempor\newline Incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam $\cdot$ \href{https://example.com}{\underline{try it live}}
+  \item \textbf{Commentarii de Optica} (in progress): quis nostrud exercitation ullamco laboris nisi ut
+  \item \textbf{``Quot Planetas Magrathea Fabricavit?''}: consectetur adipiscing elit \\ Sed do eiusmod tempor incididunt ut labore $\cdot$ see the~\href{https://example.com}{\underline{paper}} and~\href{https://example.com}{\underline{demo}}
+  \item \textbf{Fasciculi Fibrarum}: sed do eiusmod tempor incididunt ut labore et dolore
+  \item \textbf{De Rotationibus}: ut enim ad minim veniam, quis nostrud exercitation
+\end{itemize}
+}
+
+
+% ~~~ Relevant Coursework ~~~
+\section{Relevant Coursework}
+
+\cvitem[0.2em]{\textbf{Graduate:}}
+{\begin{minipage}[t]{\maincolumnwidth}\raggedright
+\mbox{\textbf{Philosophia}}\csep
+\mbox{\textbf{Historia}}\csep
+\mbox{\textbf{Musica}}\csep
+\mbox{\textbf{Logica}}\csep
+\mbox{\textbf{Latrunculi} (\textbf{audit})}\csep
+\mbox{\textbf{Ars Narrandi} (\textbf{audit})}
+\end{minipage}}
+
+\cvitem[0.2em]{\textbf{Major:}}
+{\begin{minipage}[t]{\maincolumnwidth}\raggedright
+\mbox{Lorem Ipsum}\csep
+\mbox{Dolor Sit}\csep
+\mbox{Amet Consectetur}\csep
+\mbox{Adipiscing Elit}\csep
+\mbox{Sed Do}
+\end{minipage}}
+
+\cvitem[0.2em]{\textbf{Minor:}}
+{\begin{minipage}[t]{\maincolumnwidth}\raggedright
+\mbox{Lorem Ipsum}\csep
+\mbox{Dolor Sit Amet}\csep
+\mbox{Consectetur}\csep
+\mbox{Adipiscing Elit}\csep
+\mbox{Sed Do Eiusmod}\csep
+\mbox{Tempor \& Incididunt}\csep
+\mbox{Ut Labore Dolore}
+\end{minipage}}
+
+
+
+% ~~~ Skills ~~~
+\section{Skills}
+% Skills that don't pay bills (yet)
+
+% Match the visual geometry of moderncv's \cvitem,
+% but force the entire right-hand side to remain on one line.
+
+\newlength{\skilllabelwidth}
+\setlength{\skilllabelwidth}{4.2cm}
+\newlength{\skilltextwidth}
+\setlength{\skilltextwidth}{\dimexpr\textwidth-\skilllabelwidth-0.8em\relax}
+
+\newcommand{\skillitem}[2]{%
+  \noindent
+  \makebox[\skilllabelwidth][r]{\textbf{#1:}}%
+  \hspace{0.8em}%
+  \begin{minipage}[t]{\skilltextwidth}\raggedright #2\end{minipage}%
+  \par\vspace{0.15em}%
+}
+
+\skillitem{Artes}
+{Ipsum, dolor, sit, amet $\cdot$ consectetur adipiscing elit $\cdot$ sed do eiusmod}
+
+\skillitem{Linguae}
+{Lorem (Ipsum, Dolor, Sit) $\cdot$ Amet $\cdot$ Consectetur $\cdot$ Adipiscing $\cdot$ Elit $\cdot$ Sed}
+
+\skillitem{Instrumenta}
+{Lorem $\cdot$ Ipsum $\cdot$ Dolor $\cdot$ Sit $\cdot$ Amet $\cdot$ Consectetur $\cdot$ Adipiscing $\cdot$ Elit}
+
+% ~~~ Leadership ~~~
+
+
+\section{Leadership}
+
+\cventry{Aug 20XX- \\ Present}
+{Societas Studiosorum (Aerarium, Praesidium, Curatio)}
+{}
+{Dolor Sit Amet University}
+{}
+{
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet $\cdot$ consectetur adipiscing elit sed do with \textbf{Sodalitate Overleaf}
+  \item Incididunt ut labore et dolore magna aliqua ut enim ad minim veniam for XX students
+  \item Quis nostrud \textbf{viginti milia dollarorum} for ullamco (Laboris, Nisi, Aliquip) $\cdot$ X-XX students~each
+\end{itemize}
+}
+
+\cventry{Sep 20XX- \\ May 20XX}
+{Collegia Studiosorum}
+{Consectetur Adipiscing College}
+{City, ST}
+{}
+{
+\begin{itemize}
+  \item Lorem Ipsum President (20XX-20XX): dolor sit amet, consectetur, and adipiscing elit
+  \item Sed Do Eiusmod VP of Tempor (20XX-20XX) $\cdot$ Incididunt for two years, one as president
+\end{itemize}
+}
+
+\section{Outreach}
+
+\cventry{Sep 20XX- \\ Present}
+{Adiutor Speculae}
+{Dolor Sit Amet University}
+{}
+{Supervisor: Dr. Sit Amet}
+{
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet, consectetur adipiscing elit $\cdot$ sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam for audiences up to $\sim$X,XXX
+  \item \textbf{Usque ad L discipulos docui}, including ullamco laboris, nisi ut aliquip
+  \item Ex ea commodo consequat, duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur
+\end{itemize}
+}
+
+\cventry{Dec 20XX- \\ May 20XX}
+{Hospes Musei}
+{Dolor Sit Center}
+{City, ST}
+{}
+{
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet and consectetur (adipiscing, elit sed do, eiusmod)
+  \item Tempor incididunt for X-XX $\cdot$ ut labore et dolore magna \textbf{turbis decem ad centum}
+  \item Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
+  \item \textbf{Condidi et curavi} consequat $\cdot$ duis aute irure $\cdot$ in reprehenderit voluptate
+\end{itemize}
+}
+
+\cventry{Sep 20XX- \\ 20XX}
+{Voluntarius (circiter C horas)}
+{Lorem Ipsum Museum}
+{City, ST}
+{}
+{
+\begin{itemize}
+  \item Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt
+  \item Ut labore et dolore magna aliqua, ut enim ad minim veniam quis nostrud exercitation
+\end{itemize}
+}
+
+\section{References}
+\vspace{1pt}
+\noindent
+\refentry{Dr.\ Moderator Theseos}{Assistant Professor}{Dolor Sit Amet University}{lorem@example.edu}{}{Lorem ipsum dolor sit amet consectetur}\hfill
+\refentry{Dr.\ Doctor Quanticus}{Assistant Professor}{Dolor Sit Amet University}{dolor@example.edu}{}{Adipiscing elit $\cdot$ sed do eiusmod tempor}
+
+
+\vspace{5pt}
+\noindent
+\refentry{Dr.\ Investigator Fulgorum}{Assistant Professor}{Dolor Sit Amet University}{amet@example.edu}{}{Incididunt ut labore et dolore magna}\hfill
+\refentry{Dr.\ Custos Speculae}{Assistant Professor}{Dolor Sit Amet University}{elit@example.edu}{}{Ut enim ad minim veniam quis}
+
+\vspace{5pt}
+\noindent
+\refentry{Dr.\ Moderator Honorum}{Faculty}{Consectetur Adipiscing College}{sed@example.edu}{}{Nostrud exercitation $\cdot$ ullamco laboris}\hfill
+\refentry{Magister Vaporis}{Instructor}{Consectetur Adipiscing College}{tempor@example.edu}{}{Nisi ut aliquip ex ea}
+
+
+\vspace{5pt}
+\noindent
+\refentry{Praefectus Musei}{Lorem \& Ipsum Manager}{Dolor Sit Center}{labore@example.com}{}{Commodo consequat duis aute irure}\hfill
+\refentry{Director Musei Aeronautici}{Executive Director}{Lorem Ipsum Museum}{magna@example.com}{}{In reprehenderit in voluptate velit}
+
+
+
+\end{document}
